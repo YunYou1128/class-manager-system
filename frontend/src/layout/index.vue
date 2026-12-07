@@ -26,6 +26,12 @@
           <span>学生档案</span>
         </el-menu-item>
 
+        <!-- 班级事务：所有登录用户都能查看 -->
+        <el-menu-item index="/affair">
+          <el-icon><Bell /></el-icon>
+          <span>班级事务</span>
+        </el-menu-item>
+
         <el-sub-menu v-if="hasOrgMenu" index="org">
           <template #title>
             <el-icon><OfficeBuilding /></el-icon>
@@ -88,7 +94,7 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
-import { OfficeBuilding, Monitor, UserFilled, Postcard, Setting } from '@element-plus/icons-vue'
+import { OfficeBuilding, Monitor, UserFilled, Postcard, Setting, Bell } from '@element-plus/icons-vue'
 import { useUserStore } from '../stores/user'
 
 const route = useRoute()

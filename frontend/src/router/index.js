@@ -75,6 +75,13 @@ const routes = [
         meta: { title: '学生详情', perm: 'student:read', requireBroadScope: true }
       },
       {
+        path: 'affair',
+        name: 'affair',
+        component: () => import('../views/affair/AffairView.vue'),
+        // 不设 perm：所有登录用户都能看班级事务，越权由后端按「发布人本人或管理员」判定
+        meta: { title: '班级事务' }
+      },
+      {
         path: 'recycle',
         name: 'recycle',
         component: () => import('../views/system/RecycleView.vue'),

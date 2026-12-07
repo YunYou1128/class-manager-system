@@ -21,6 +21,33 @@ public class PingController {
 
     private final JdbcTemplate jdbc;
 
+    /**
+     * 健康检查探针：GET /api/health
+     *
+     * 与 /ping 的分工：
+     *   /health 面向探活，只回答「服务活着吗、数据库通吗」，返回体固定 {status, db}
+     *   /ping   面向自检，额外带表数、数据量，用于开发期排查
+     *
+     * db 字段是真实执行 SELECT 1 得到的，不是写死的常量 —— 否则数据库挂了它照样报 connected。
+     */
+    @GetMapping("/health")
+    public Map<String, Object> health() {
+        Map<String, Object> body = new LinkedHashMap<>();
+        String err = null;
+        try {
+            jdbc.queryForObject("SELECT 1", Integer.class);
+        } catch (Exception e) {
+            err = rootCause(e);
+        }
+        body.put("status", err == null ? "ok" : "degraded");
+        body.put("db", err == null ? "connected" : "disconnected");
+        if (err != null) {
+            body.put("dbError", err);
+        }
+        body.put("time", LocalDateTime.now().toString());
+        return body;
+    }
+
     @GetMapping("/ping")
     public R<Map<String, Object>> ping() {
         Map<String, Object> data = new LinkedHashMap<>();

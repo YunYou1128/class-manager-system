@@ -64,7 +64,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
 
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/login", "/api/ping").permitAll()
+                .requestMatchers("/api/auth/login", "/api/ping", "/api/health").permitAll()
                 .anyRequest().authenticated())
 
             // 未登录 / 无权限都返回 JSON，而不是重定向到登录页

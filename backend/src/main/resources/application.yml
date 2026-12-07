@@ -1,0 +1,63 @@
+server:
+  # 本机 8080 被 ApplicationWebServer.exe 占用，默认改用 18080。
+  # 部署到服务器时可用 --server.port=8080 覆盖。
+  port: ${SERVER_PORT:18080}
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+    session:
+      timeout: 4h
+      cookie:
+        # CSRF 防线之一：跨站 POST 不会携带 Lax Cookie
+        same-site: lax
+        # 防线之二：JS 读不到 Session Cookie，降低 XSS 窃取会话的风险
+        http-only: true
+        name: SESSION
+
+# 应用自定义配置
+app:
+  # 受信任的前端来源（CSRF Origin 校验用）
+  # 开发期 Vite 在 5173，与后端 18080 不同端口，必须显式列出；
+  # 打成单 jar 部署时前后端同源，这一项可以留空。
+  security:
+    allowed-origins: ${APP_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+
+spring:
+  application:
+    name: student-info
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 注意 1: characterEncoding 要用 Java 字符集名 UTF-8，不能写 utf8mb4
+    #         （Connector/J 会把 UTF-8 映射到 MySQL 的 utf8mb4）
+    # 注意 2: serverTimezone 显式指定，避免时间差 8 小时
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:class_manager}?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+    username: ${DB_USER:cm_app}
+    # 密码里的 # 在 YAML 中必须加引号，否则被当成注释
+    password: "${DB_PASSWORD:Cm7lT5k9WjfVNKzl#9}"
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: com.campus.student.**.domain
+  configuration:
+    map-underscore-to-camel-case: true
+    # 开发期打印 SQL，便于确认数据范围条件是否拼上
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    banner: false
+    db-config:
+      # 本项目用「哨兵值」做软删除（deleted_at NOT NULL DEFAULT 1970-01-01），
+      # 与 MP 默认的 NULL / 0-1 逻辑删除语义不同，故关闭 MP 的自动逻辑删除，
+      # 统一在 XML 里写 deleted_at = '1970-01-01 00:00:00.000'
+      logic-delete-field: null
+
+logging:
+  level:
+    root: info
+    com.campus.student: debug

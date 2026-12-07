@@ -1,0 +1,26 @@
+/* 通用页面样式（各 CRUD 页共用） */
+.page-card {
+  border-radius: 10px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.toolbar .spacer {
+  flex: 1;
+}
+
+.pager {
+  margin-top: 14px;
+  justify-content: flex-end;
+}
+
+.muted {
+  color: #9ca3af;
+  font-size: 12px;
+}

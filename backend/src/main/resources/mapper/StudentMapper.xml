@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.student.student.mapper.StudentMapper">
+
+    <!--
+      数据范围片段（核心）。
+      用法：任何查 student 表的列表/统计/导出都必须 include 这一段，
+      否则就会出现「列表看不到但导出能导出来」这类越权。
+
+      三段 OR 对应：本人 / 班级范围 / 宿舍范围；overall 由 scope.all 短路。
+    -->
+    <sql id="scopeFilter">
+        <if test="scope.all != true">
+            AND (
+                1 = 0
+                <if test="scope.selfId != null">
+                    OR s.id = #{scope.selfId}
+                </if>
+                <if test="scope.clazzIds != null and scope.clazzIds.size() > 0">
+                    OR s.clazz_id IN
+                    <foreach collection="scope.clazzIds" item="cid" open="(" separator="," close=")">#{cid}</foreach>
+                </if>
+                <if test="scope.dormIds != null and scope.dormIds.size() > 0">
+                    OR s.dorm_id IN
+                    <foreach collection="scope.dormIds" item="did" open="(" separator="," close=")">#{did}</foreach>
+                </if>
+            )
+        </if>
+    </sql>
+
+    <!-- 筛选条件：分页查询与导出共用，保证「看到的」和「导出的」是同一批人 -->
+    <sql id="listFilter">
+        <if test="q.keyword != null and q.keyword != ''">
+            AND (s.name LIKE CONCAT('%', #{q.keyword}, '%')
+              OR s.student_no LIKE CONCAT('%', #{q.keyword}, '%')
+              OR s.phone LIKE CONCAT('%', #{q.keyword}, '%'))
+        </if>
+        <if test="q.collegeId != null">AND col.id = #{q.collegeId}</if>
+        <if test="q.majorId != null">AND s.major_id = #{q.majorId}</if>
+        <if test="q.clazzId != null">AND s.clazz_id = #{q.clazzId}</if>
+        <if test="q.dormId != null">AND s.dorm_id = #{q.dormId}</if>
+        <if test="q.status != null">AND s.status = #{q.status}</if>
+        <if test="q.gender != null">AND s.gender = #{q.gender}</if>
+    </sql>
+
+    <sql id="baseColumns">
+        s.id, s.student_no, s.name, s.gender, s.birthday, s.nation, s.politics,
+        s.major_id, s.clazz_id, s.dorm_id, s.enroll_date, s.expect_grad_date, s.status,
+        s.phone, s.email, s.address, s.source_place, s.native_place,
+        s.emergency_name, s.emergency_relation, s.emergency_phone,
+        s.id_card, s.photo_url, s.remark,
+        col.id AS college_id, col.name AS college_name,
+        mj.name AS major_name,
+        cz.name AS clazz_name,
+        CASE WHEN dm.id IS NULL THEN NULL ELSE CONCAT(dm.building, '-', dm.room_no) END AS dorm_name
+    </sql>
+
+    <sql id="baseJoins">
+        FROM student s
+        LEFT JOIN major   mj  ON mj.id  = s.major_id
+        LEFT JOIN college col ON col.id = mj.college_id
+        LEFT JOIN clazz   cz  ON cz.id  = s.clazz_id
+        LEFT JOIN dorm    dm  ON dm.id  = s.dorm_id
+    </sql>
+
+    <!-- 列表：MP 分页插件会自动生成 COUNT，且会带上同样的 WHERE，total 才准 -->
+    <select id="selectVoPage" resultType="com.campus.student.student.dto.StudentVO">
+        SELECT
+        <include refid="baseColumns"/>
+        <include refid="baseJoins"/>
+        WHERE s.deleted_at = '1970-01-01 00:00:00.000'
+        <include refid="listFilter"/>
+        <include refid="scopeFilter"/>
+        ORDER BY s.id DESC
+    </select>
+
+    <!-- 导出：不分页，但筛选与范围条件与列表完全一致（共用 listFilter/scopeFilter） -->
+    <select id="selectVoList" resultType="com.campus.student.student.dto.StudentVO">
+        SELECT
+        <include refid="baseColumns"/>
+        <include refid="baseJoins"/>
+        WHERE s.deleted_at = '1970-01-01 00:00:00.000'
+        <include refid="listFilter"/>
+        <include refid="scopeFilter"/>
+        ORDER BY s.id DESC
+    </select>
+
+    <!-- 详情：by-id 查询不拼 scopeFilter，改由 Service 用 canAccess 判定 -->
+    <select id="selectVoById" resultType="com.campus.student.student.dto.StudentVO">
+        SELECT
+        <include refid="baseColumns"/>
+        <include refid="baseJoins"/>
+        WHERE s.id = #{id}
+          AND s.deleted_at = '1970-01-01 00:00:00.000'
+    </select>
+
+    <!-- 回收站：只看已软删除的；仅管理员可访问，不拼 scopeFilter -->
+    <select id="selectDeletedPage" resultType="com.campus.student.student.dto.RecycleStudentVO">
+        SELECT s.id, s.student_no, s.name, s.gender,
+               col.name AS college_name,
+               mj.name  AS major_name,
+               cz.name  AS clazz_name,
+               CASE WHEN dm.id IS NULL THEN NULL
+                    ELSE CONCAT(dm.building, '-', dm.room_no) END AS dorm_name,
+               s.deleted_at,
+               u.real_name AS last_operator_name
+        FROM student s
+        LEFT JOIN major   mj  ON mj.id  = s.major_id
+        LEFT JOIN college col ON col.id = mj.college_id
+        LEFT JOIN clazz   cz  ON cz.id  = s.clazz_id
+        LEFT JOIN dorm    dm  ON dm.id  = s.dorm_id
+        LEFT JOIN sys_user u  ON u.id   = s.updated_by
+        WHERE s.deleted_at &lt;&gt; '1970-01-01 00:00:00.000'
+        <if test="keyword != null and keyword != ''">
+            AND (s.name LIKE CONCAT('%', #{keyword}, '%')
+              OR s.student_no LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY s.deleted_at DESC, s.id DESC
+    </select>
+
+</mapper>

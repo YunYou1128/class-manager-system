@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高校学生信息管理系统 · 方案 v2.0</title>
+<style>
+  :root{
+    --bg:#0e1014; --bg2:#12151b; --panel:#161a22; --panel2:#1b202a;
+    --line:#252b37; --line2:#2f3745;
+    --tx:#e7eaf0; --tx2:#a8b1c1; --tx3:#6e7889;
+    --acc:#5b8cff; --teal:#2dd4bf; --amber:#f0a92c;
+    --red:#ef5350; --green:#3fbf7f; --purple:#a78bfa;
+    --mono:"Cascadia Code","JetBrains Mono",Consolas,"Courier New",monospace;
+    --sans:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--tx);font-family:var(--sans);font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+  a{color:var(--acc);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  .wrap{display:flex;max-width:1440px;margin:0 auto}
+  nav{width:236px;flex:0 0 236px;position:sticky;top:0;height:100vh;padding:28px 18px;border-right:1px solid var(--line);overflow-y:auto;background:var(--bg2)}
+  nav .brand{font-size:13px;letter-spacing:.14em;color:var(--tx3);text-transform:uppercase;margin-bottom:4px}
+  nav .brand-sub{font-size:15px;font-weight:600;color:var(--tx);margin-bottom:22px;line-height:1.4}
+  nav a.item{display:block;padding:7px 10px;border-radius:6px;color:var(--tx2);font-size:13.5px;border-left:2px solid transparent;margin-bottom:1px}
+  nav a.item:hover{background:var(--panel);color:var(--tx);text-decoration:none}
+  nav a.item.sub{padding-left:22px;font-size:13px;color:var(--tx3)}
+  main{flex:1;min-width:0;padding:44px 52px 100px}
+
+  header.hero{border-bottom:1px solid var(--line);padding-bottom:30px;margin-bottom:38px}
+  .kicker{font-size:12px;letter-spacing:.18em;color:var(--acc);font-weight:600;margin-bottom:12px}
+  h1{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.25;margin-bottom:12px}
+  .hero p{color:var(--tx2);max-width:780px;font-size:15px}
+  .meta{display:flex;gap:26px;flex-wrap:wrap;margin-top:20px;font-size:12.5px;color:var(--tx3)}
+  .meta b{color:var(--tx2);font-weight:500}
+
+  h2{font-size:23px;font-weight:650;margin:52px 0 8px;letter-spacing:-.01em;padding-top:12px;display:flex;align-items:center;gap:12px}
+  h2 .num{font-family:var(--mono);font-size:13px;color:var(--acc);background:rgba(91,140,255,.1);border:1px solid rgba(91,140,255,.25);border-radius:5px;padding:2px 7px;font-weight:500}
+  h3{font-size:16.5px;font-weight:650;margin:30px 0 10px;color:var(--tx)}
+  h4{font-size:14px;font-weight:650;margin:20px 0 8px;color:var(--teal);letter-spacing:.02em}
+  .lead{color:var(--tx2);margin-bottom:18px;max-width:880px}
+  p{margin-bottom:12px}
+  .sec{border-top:1px solid var(--line);margin-top:14px}
+
+  code{font-family:var(--mono);font-size:.88em;background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:#cfe0ff}
+  pre{background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:16px 18px;overflow-x:auto;margin:14px 0 18px;font-size:12.8px;line-height:1.7}
+  pre code{background:none;border:none;padding:0;color:#c7d2e4;font-size:inherit}
+  pre .c{color:#5d6b80}
+  pre .k{color:#8ab4ff}
+  pre .s{color:#8bd6a0}
+  pre .t{color:#f0a92c}
+
+  table{width:100%;border-collapse:collapse;margin:14px 0 22px;font-size:13.4px}
+  th{text-align:left;padding:9px 12px;background:var(--panel2);color:var(--tx2);font-weight:600;font-size:12.5px;letter-spacing:.03em;border-bottom:1px solid var(--line2);white-space:nowrap}
+  td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--tx2)}
+  td:first-child{color:var(--tx)}
+  tbody tr:hover{background:rgba(255,255,255,.017)}
+
+  .badge{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:4px;font-family:var(--mono);letter-spacing:.02em;white-space:nowrap}
+  .p0{background:rgba(239,83,80,.13);color:#ff8a85;border:1px solid rgba(239,83,80,.3)}
+  .p1{background:rgba(240,169,44,.13);color:#f3bd63;border:1px solid rgba(240,169,44,.3)}
+  .p2{background:rgba(110,120,137,.15);color:#98a3b5;border:1px solid rgba(110,120,137,.3)}
+  .rec{background:rgba(63,191,127,.13);color:#5fd39a;border:1px solid rgba(63,191,127,.32)}
+  .del{background:rgba(239,83,80,.1);color:#e8827f;border:1px solid rgba(239,83,80,.25);text-decoration:line-through}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:18px 0 24px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+  .card.hl{border-color:rgba(91,140,255,.45);background:linear-gradient(180deg,rgba(91,140,255,.07),rgba(91,140,255,.015))}
+  .card .ct{font-size:14px;font-weight:650;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .card .cd{font-size:13px;color:var(--tx2);line-height:1.65}
+  .card .big{font-family:var(--mono);font-size:26px;font-weight:600;color:var(--acc);line-height:1.2;margin:4px 0 6px}
+
+  .note{border-left:3px solid var(--acc);background:rgba(91,140,255,.055);padding:12px 16px;border-radius:0 7px 7px 0;margin:16px 0 20px;font-size:13.6px;color:var(--tx2)}
+  .note.warn{border-color:var(--amber);background:rgba(240,169,44,.055)}
+  .note.warn b{color:#f3bd63}
+  .note.ok{border-color:var(--green);background:rgba(63,191,127,.05)}
+  .note.ok b{color:#5fd39a}
+  .note.bad{border-color:var(--red);background:rgba(239,83,80,.05)}
+  .note.bad b{color:#ff8a85}
+  .note b{color:#a9c4ff}
+
+  ul.clean{list-style:none;margin:10px 0 18px}
+  ul.clean li{position:relative;padding-left:18px;margin-bottom:7px;color:var(--tx2);font-size:13.8px}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:11px;width:5px;height:5px;border-radius:50%;background:var(--acc);opacity:.6}
+
+  .layers{display:flex;flex-direction:column;gap:8px;margin:20px 0 26px}
+  .layer{display:grid;grid-template-columns:110px 1fr;gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:13px 16px}
+  .layer .lt{font-family:var(--mono);font-size:11.5px;color:var(--tx3);letter-spacing:.06em;text-transform:uppercase;border-right:1px solid var(--line);padding-right:12px}
+  .layer .lc{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-size:12.5px;background:var(--panel2);border:1px solid var(--line2);border-radius:5px;padding:3px 9px;color:var(--tx2)}
+  .chip.a{border-color:rgba(91,140,255,.4);color:#a9c4ff;background:rgba(91,140,255,.08)}
+  .chip.t{border-color:rgba(45,212,191,.35);color:#7ee6d8;background:rgba(45,212,191,.07)}
+
+  .tl{position:relative;margin:22px 0 10px;padding-left:26px}
+  .tl::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:1px;background:var(--line2)}
+  .tl .ph{position:relative;margin-bottom:24px}
+  .tl .ph::before{content:"";position:absolute;left:-24px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:2px solid var(--acc)}
+  .tl .pt{font-size:14.5px;font-weight:650;margin-bottom:4px}
+  .tl .pt span{font-family:var(--mono);font-size:11.5px;color:var(--tx3);font-weight:400;margin-left:8px}
+  .tl .pd{font-size:13.4px;color:var(--tx2)}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media(max-width:1080px){.two{grid-template-columns:1fr}nav{display:none}main{padding:28px 20px 70px}}
+  footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);color:var(--tx3);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav>
+  <div class="brand">Blueprint</div>
+  <div class="brand-sub">高校学生信息管理系统<br>方案 v2.0 · 精简版</div>
+  <a class="item" href="#s0">0 · 结论先行</a>
+  <a class="item sub" href="#s0-1">本次范围变更</a>
+  <a class="item" href="#s1">1 · 系统定位</a>
+  <a class="item sub" href="#s1-1">组织层级</a>
+  <a class="item sub" href="#s1-2">四类角色</a>
+  <a class="item" href="#s2">2 · 功能清单</a>
+  <a class="item sub" href="#s2-1">2.1 组织架构</a>
+  <a class="item sub" href="#s2-2">2.2 学生档案</a>
+  <a class="item sub" href="#s2-3">2.3 系统管理</a>
+  <a class="item sub" href="#s2-4">2.4 权限矩阵</a>
+  <a class="item" href="#s3">3 · 数据模型</a>
+  <a class="item sub" href="#s3-1">3.1 实体关系</a>
+  <a class="item sub" href="#s3-2">3.2 表清单</a>
+  <a class="item sub" href="#s3-3">3.3 学生表字段</a>
+  <a class="item sub" href="#s3-4">3.4 核心 DDL</a>
+  <a class="item sub" href="#s3-5">3.5 现有库清理</a>
+  <a class="item" href="#s4">4 · 技术方案</a>
+  <a class="item sub" href="#s4-1">4.1 A / B 对比</a>
+  <a class="item sub" href="#s4-2">4.2 选型建议</a>
+  <a class="item" href="#s5">5 · 接口规范</a>
+  <a class="item" href="#s6">6 · MySQL 适配约定</a>
+  <a class="item" href="#s7">7 · 实施路线</a>
+  <a class="item" href="#s8">8 · 风险与避坑</a>
+</nav>
+
+<main>
+
+<header class="hero">
+  <div class="kicker">UNIVERSITY STUDENT INFORMATION SYSTEM</div>
+  <h1>高校学生信息管理系统<br>方案清单 v2.0</h1>
+  <p>面向高校（本科/专科）学生信息管理。以<strong>组织架构 + 学生档案</strong>为唯一主线，砍掉所有班级日常事务类功能，只做「人」和「组织」这件事，并把它做扎实。</p>
+  <div class="meta">
+    <div><b>版本</b> v2.0（范围精简）</div>
+    <div><b>日期</b> 2026-10-27</div>
+    <div><b>对比</b> v1.2 → v2.0 删 6 模块</div>
+    <div><b>数据表</b> 14 张（原 29 张）</div>
+    <div><b>预计工期</b> 约 12 天</div>
+  </div>
+</header>
+
+<!-- ============ 0 ============ -->
+<h2 id="s0"><span class="num">00</span>结论先行</h2>
+
+<div class="cards">
+  <div class="card hl">
+    <div class="ct">系统定位</div>
+    <div class="big">一个学生档案库</div>
+    <div class="cd">不追求功能多，追求<strong>字段全、查得快、改有痕、导得出</strong>。大学四年里辅导员换了、班委换了，档案不能乱。</div>
+  </div>
+  <div class="card">
+    <div class="ct">功能模块</div>
+    <div class="big">3 个</div>
+    <div class="cd">组织架构 · 学生档案 · 系统管理。原 11 个模块砍到 3 个，把精力全压在档案的完整性与准确性上。</div>
+  </div>
+  <div class="card">
+    <div class="ct">数据模型</div>
+    <div class="big">14 张表</div>
+    <div class="cd">表少了 15 张，外键也少一半。少一张表就少一处不一致的可能，也少一处以后要改的地方。</div>
+  </div>
+</div>
+
+<h3 id="s0-1">本次范围变更（相对 v1.2）</h3>
+
+<table>
+  <thead><tr><th style="width:22%">模块</th><th style="width:12%">状态</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>组织与权限</td><td><span class="badge rec">保留·升级</span></td><td>新增<strong>学院 → 专业 → 班级</strong>三级层级（原只有班级）；角色从 5 个调整为 4 个</td></tr>
+    <tr><td>学生档案</td><td><span class="badge rec">保留·核心</span></td><td>补充身份证号（<b>可空</b>）、紧急联系人、学制/培养层次/生源地/预计毕业年月、学籍异动记录</td></tr>
+    <tr><td>系统管理</td><td><span class="badge rec">保留</span></td><td>字典、日志、回收站、备份、附件、毕业归档</td></tr>
+    <tr><td>班务管理</td><td><span class="badge del">删除</span></td><td>座位表、值日轮值、学习小组、班级公约。大学没有固定教室，座位与值日不成立</td></tr>
+    <tr><td>成绩管理</td><td><span class="badge del">删除</span></td><td>考试建档、成绩录入、排名统计。成绩归教务处系统，本系统不应重复造</td></tr>
+    <tr><td>德育与成长</td><td><span class="badge del">删除</span></td><td>奖惩、量化积分、综合素质评价、成长时间轴。属学生工作专项系统</td></tr>
+    <tr><td>通知与沟通</td><td><span class="badge del">删除</span></td><td>公告、已读回执、家校联系。大学靠群通知，不做第二套</td></tr>
+    <tr><td>活动与日程</td><td><span class="badge del">删除</span></td><td>班级日历、活动签到、待办</td></tr>
+    <tr><td>统计报表</td><td><span class="badge del">删除</span></td><td>独立报表模块不做。<b>但列表页的人数汇总、按学院/专业的分布计数保留</b>——那是档案列表的附属信息，不是报表</td></tr>
+    <tr><td>考勤与请假</td><td><span class="badge del">删除</span></td><td>按你的确认全部砍掉。若日后要补，<code>attendance</code> 表的 DDL 仍可从上版脚本取回</td></tr>
+    <tr><td>监护人 / 家长端</td><td><span class="badge del">删除</span></td><td>大学生已成年，改为学生档案内的<strong>紧急联系人</strong>三个字段。家长角色一并取消</td></tr>
+  </tbody>
+</table>
+
+<div class="note ok">
+  <b>这次精简的真正价值不是"少写代码"，而是"少犯错"。</b>原方案 29 张表里，有 15 张属于已删除模块。每张表都意味着外键约束、级联删除、权限判定、测试用例。砍掉之后数据模型从"11 个业务域互相牵连"变成"一条主线三层组织"，一致性问题大幅收敛。
+</div>
+
+<!-- ============ 1 ============ -->
+<h2 id="s1" class="sec"><span class="num">01</span>系统定位</h2>
+
+<h3 id="s1-1">组织层级：学院 → 专业 → 班级</h3>
+
+<pre><code>  <span class="t">学院 college</span>           例: 计算机与人工智能学院 (CST)
+     │  1:N
+  <span class="t">专业 major</span>             例: 软件工程 (SE) · 学制4年 · 本科
+     │  1:N
+  <span class="t">班级 clazz</span>             例: 软件工程2401班 · 2024级 · 预计2028毕业
+     │  1:N
+  <span class="t">学生 student</span>          学号 · 身份证 · 紧急联系人 · 学籍状态</code></pre>
+
+<table>
+  <thead><tr><th style="width:16%">层级</th><th style="width:30%">关键字段</th><th>为什么需要这一层</th></tr></thead>
+  <tbody>
+    <tr><td>学院</td><td>名称、编码、负责人</td><td>权限边界。教务管理员挂在学院上，天然只能看本院学生</td></tr>
+    <tr><td>专业</td><td>名称、编码、<b>学制</b>、<b>培养层次</b>（本科/专科/专升本/研究生）</td><td>学制和层次属于专业属性而非学生属性——同专业所有学生一致，放学生表会重复且易不一致</td></tr>
+    <tr><td>班级</td><td>班名、年级、<b>辅导员</b>、预计毕业年月</td><td>辅导员管理单元。班级是"这一届这群人"的载体</td></tr>
+    <tr><td>学生</td><td>见 §3.3 完整字段表</td><td>档案主体</td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <b>一个设计细节</b>：学生的 <code>major_id</code> 必填、<code>clazz_id</code> 可为空。因为大类招生/预科阶段学生有专业归属但还没分班。如果反过来（班级必填），这类学生就无处安放，只能造一个假班级——那种补丁三年后一定变成数据事故。
+</div>
+
+<h3 id="s1-2">四类角色与数据范围</h3>
+
+<table>
+  <thead><tr><th style="width:14%">角色</th><th style="width:16%">数据范围</th><th style="width:32%">典型操作</th><th>设计要点</th></tr></thead>
+  <tbody>
+    <tr><td>教务管理员</td><td>全院（或全校）</td><td>建学院/专业/班级、批量导入新生、跨专业筛选、导出全院名册、配置字典与权限</td><td>唯一的"结构管理员"。可看身份证明文</td></tr>
+    <tr><td>辅导员</td><td>所带班级</td><td>维护本班学生档案、录入学籍异动、重置学生密码、导出本班通讯录</td><td><b>身份证默认脱敏</b>，需要完整值须单独授权并记日志</td></tr>
+    <tr><td>班委</td><td>本班（只读为主）</td><td>查看本班名单、维护同学联系方式、导出班级通讯录</td><td>只能改非敏感字段（手机/邮箱/宿舍），改不了身份证与学籍状态</td></tr>
+    <tr><td>学生</td><td>仅本人</td><td>查看自己的档案、修改自己的联系方式、申请变更（可选）</td><td>看自己的身份证可明文，看别人的连姓名都看不到</td></tr>
+  </tbody>
+</table>
+
+<div class="note warn">
+  <b>「多角色都要」最容易出的漏洞是数据范围串层</b>：班委 A 改一下 URL 里的 id 就看到了别班学生，或者辅导员导出时把全院数据导走了。<br>
+  所以权限判定必须是<strong>两个问题分开问</strong>：① 这个角色有没有 <code>student:read</code> 这个操作权？② 这条记录在不在我的数据范围内？<strong>第二个问题必须每次按 id 查库校验，不能信前端传的班级参数。</strong>
+</div>
+
+<!-- ============ 2 ============ -->
+<h2 id="s2" class="sec"><span class="num">02</span>功能清单</h2>
+<p class="lead">3 个模块，共 34 个功能点。<b>P0</b> = 不做系统没意义；<b>P1</b> = 第二迭代；<b>P2</b> = 加分项。</p>
+
+<h3 id="s2-1">2.1 组织架构</h3>
+<table>
+  <thead><tr><th style="width:20%">功能</th><th>说明</th><th style="width:9%">优先级</th></tr></thead>
+  <tbody>
+    <tr><td>学院管理</td><td>增删改查、编码唯一、启停用；删除前校验是否挂有专业（有则拒绝，不级联删）</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>专业管理</td><td>挂学院、编码唯一、学制（年）、培养层次（本科/专科/专升本/研究生）、启停用</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>班级管理</td><td>挂专业、班名、年级（2024级）、辅导员、预计毕业年月、启停用；<b>辅导员只能选教师角色的账号</b></td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>组织树视图</td><td>左侧「学院 → 专业 → 班级」树，点击联动右侧学生列表；显示每级人数</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>账号管理</td><td>新建、重置密码、启禁用、绑定学生/教师身份、强制首次改密</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>角色与权限</td><td>4 角色 RBAC，角色-权限点映射可配；数据范围固定在角色上</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>登录认证</td><td>账号密码（argon2id 哈希）、httpOnly Cookie 会话、退出、失败次数限制</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>批量建号</td><td>按导入的学生名单一键生成学生账号（初始密码随机+强制改密）</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>组织合并/迁移</td><td>专业调整时把整个班转到新专业，保留异动记录</td><td><span class="badge p2">P2</span></td></tr>
+  </tbody>
+</table>
+
+<h3 id="s2-2">2.2 学生档案（系统核心）</h3>
+
+<h4>A. 基础信息</h4>
+<table>
+  <thead><tr><th style="width:20%">功能</th><th>说明</th><th style="width:9%">优先级</th></tr></thead>
+  <tbody>
+    <tr><td>档案增删改查</td><td>完整字段见 §3.3；删为软删除（进回收站），可在 30 天内还原</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>身份证号</td><td><b>可空</b>（不强校验必填）。填了则：18 位格式校验 + 校验位校验 + <b>全库唯一</b>；展示默认脱敏 <code>3301**********1234</code></td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>紧急联系人</td><td>姓名、关系、电话三字段（同一表内，不单开表）。班委可见，学生本人可自行修改</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>列表与检索</td><td>按学号/姓名/手机模糊搜；按学院·专业·班级·年级·学籍状态·性别组合筛选；列排序；分页</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>详情页</td><td>分区展示（基础/学籍/联系/附件/异动历史），敏感字段按角色脱敏</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>Excel 导入</td><td>下载模板 → 上传校验 → 逐行错误定位（第几行第几列、错在哪）→ 确认后单事务入库</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>Excel 导出</td><td>按当前筛选条件导出；字段可选；身份证导出需管理员权限并记审计</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>唯一性校验</td><td>学号全库唯一；身份证非空时全库唯一；导入前预校验并列出冲突清单（哪几行与库内哪个人冲突）</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>照片与附件</td><td>证件照（裁剪压缩）、录取通知书、体检表等；附件挂到学生下</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>变更留痕</td><td>字段级 diff：who / when / 哪个字段 从什么 改成什么；可按学生查看修改历史</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>批量操作</td><td>批量改学籍状态、批量转班、批量导出通讯录</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>自定义扩展字段</td><td>字典驱动，不改表结构即可增加（如"是否党员""是否建档立卡"）</td><td><span class="badge p2">P2</span></td></tr>
+  </tbody>
+</table>
+
+<h4>B. 学籍管理（大学生场景的关键补充）</h4>
+<table>
+  <thead><tr><th style="width:20%">功能</th><th>说明</th><th style="width:9%">优先级</th></tr></thead>
+  <tbody>
+    <tr><td>学籍状态</td><td>在读 / 休学 / 保留学籍 / 复学 / 转学 / 退学 / 毕业 / 结业。状态变更必须走异动记录，不能直接改字段</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>学籍异动记录</td><td>一条异动 = 类型 + 生效日期 + 原因 + 经办人 + 附件。转专业/转班/休学/复学/退学都在这里留痕</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>异动时间轴</td><td>学生详情页按时间倒序展示全部异动，一眼看清"这个人这四年经历了什么"</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>毕业归档</td><td>按届把班级与学生置为"毕业"，历史数据转只读，不再出现在在读列表</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>预计毕业提醒</td><td>预计毕业年月临近（≤6 个月）的学生在列表中标记，提醒辅导员核对</td><td><span class="badge p2">P2</span></td></tr>
+  </tbody>
+</table>
+
+<h3 id="s2-3">2.3 系统管理</h3>
+<table>
+  <thead><tr><th style="width:20%">功能</th><th>说明</th><th style="width:9%">优先级</th></tr></thead>
+  <tbody>
+    <tr><td>数据字典</td><td>性别、学籍状态、培养层次、政治面貌、民族、异动类型、职务统一配置，不硬编码</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>备份与恢复</td><td><code>mysqldump</code> 每日全量 + 保留 30 天 + 后台「立即备份/下载」；<b>上线前必须验证能真的恢复</b></td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>回收站</td><td>软删除的学生/班级可查看、还原、彻底删除（二次确认）</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>操作日志</td><td>登录日志 + 关键写操作（谁改了谁的什么）；可按人/时间/动作检索；日志本身不可删改</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>文件管理</td><td>附件统一落盘、引用计数、清理孤儿文件；限制单文件大小与类型白名单</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>敏感字段授权</td><td>身份证明文查看/导出需单独授权，每次调用写审计日志</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>系统参数</td><td>默认密码策略、会话超时、导入单批上限、回收站保留天数</td><td><span class="badge p2">P2</span></td></tr>
+  </tbody>
+</table>
+
+<h3 id="s2-4">2.4 权限矩阵</h3>
+<p class="lead">✓ 完整权限　△ 受限/只读　— 无权限</p>
+
+<table>
+  <thead><tr><th style="width:26%">功能</th><th>教务管理员</th><th>辅导员</th><th>班委</th><th>学生</th></tr></thead>
+  <tbody>
+    <tr><td>学院 / 专业管理</td><td>✓</td><td>△ 只读</td><td>—</td><td>—</td></tr>
+    <tr><td>班级管理</td><td>✓ 全院</td><td>△ 本班只读</td><td>△ 本班只读</td><td>—</td></tr>
+    <tr><td>账号管理</td><td>✓</td><td>△ 本班重置密码</td><td>—</td><td>△ 改自己密码</td></tr>
+    <tr><td>角色与权限配置</td><td>✓</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td>学生档案 · 查看</td><td>✓ 全院</td><td>✓ 所带班级</td><td>✓ 本班</td><td>△ 仅本人</td></tr>
+    <tr><td>学生档案 · 新增</td><td>✓</td><td>✓ 本班</td><td>—</td><td>—</td></tr>
+    <tr><td>学生档案 · 编辑</td><td>✓ 全部字段</td><td>✓ 本班全部字段</td><td>△ 仅手机/邮箱/宿舍/紧急联系人</td><td>△ 仅本人联系方式</td></tr>
+    <tr><td>学生档案 · 删除</td><td>✓</td><td>✓ 本班（进回收站）</td><td>—</td><td>—</td></tr>
+    <tr><td>身份证号 · 明文</td><td>✓ 需记审计</td><td>△ 默认脱敏，授权后可见</td><td>—</td><td>△ 仅本人</td></tr>
+    <tr><td>学籍异动录入</td><td>✓</td><td>✓ 本班</td><td>—</td><td>—</td></tr>
+    <tr><td>Excel 导入</td><td>✓</td><td>✓ 本班</td><td>—</td><td>—</td></tr>
+    <tr><td>Excel 导出</td><td>✓ 含身份证</td><td>✓ 本班，身份证脱敏</td><td>△ 通讯录（无身份证）</td><td>△ 仅本人</td></tr>
+    <tr><td>回收站</td><td>✓ 全院</td><td>✓ 本班</td><td>—</td><td>—</td></tr>
+    <tr><td>操作日志</td><td>✓ 全部</td><td>△ 本人操作</td><td>—</td><td>—</td></tr>
+    <tr><td>字典 / 备份 / 参数</td><td>✓</td><td>—</td><td>—</td><td>—</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 3 ============ -->
+<h2 id="s3" class="sec"><span class="num">03</span>数据模型</h2>
+
+<h3 id="s3-1">3.1 实体关系</h3>
+<pre><code>  <span class="t">college 学院</span> ──1:N── <span class="t">major 专业</span> ──1:N── <span class="t">clazz 班级</span>
+                                                   │  1:N
+                                                   ▼
+                                            <span class="t">student 学生</span>
+                                              │      │
+                                   1:N ───────┘      └─────── 1:N ──→ <span class="t">student_change 学籍异动</span>
+                                   ▼
+                          <span class="t">attachment 附件</span>
+
+  <span class="t">sys_user 账号</span> ──N:M── <span class="t">role 角色</span> ──N:M── <span class="t">permission 权限点</span>
+       ├──0:1── <span class="t">student</span>          （学生/班委账号绑定学生）
+       └──0:1── <span class="t">major</span> / <span class="t">clazz</span>    （辅导员账号绑定管理范围）
+
+  <span class="t">dict 字典</span> ──1:N── <span class="t">dict_item 字典项</span>      <span class="t">audit_log 操作日志</span>（横切，不建外键）</code></pre>
+
+<h3 id="s3-2">3.2 表清单（14 张）</h3>
+<table>
+  <thead><tr><th style="width:22%">表名</th><th style="width:14%">中文</th><th>要点</th></tr></thead>
+  <tbody>
+    <tr><td>college</td><td>学院</td><td>code 唯一、name、leader、status、软删除</td></tr>
+    <tr><td>major</td><td>专业</td><td>college_id、code 唯一、<b>edu_level</b>（1本科 2专科 3专升本 4研究生）、<b>duration_years</b>（学制）</td></tr>
+    <tr><td>clazz</td><td>班级</td><td>major_id、name、grade_year（2024）、head_teacher_id、expect_grad_date</td></tr>
+    <tr><td>student</td><td>学生档案</td><td>见 §3.3，本系统核心表</td></tr>
+    <tr><td>student_change</td><td>学籍异动</td><td>student_id、change_type、effective_date、reason、from/to 班级专业快照、operator_id、附件</td></tr>
+    <tr><td>sys_user</td><td>账号</td><td>username 唯一、password_hash、user_type、student_id、major_id、clazz_id</td></tr>
+    <tr><td>role</td><td>角色</td><td>4 条固定数据：admin / counselor / committee / student</td></tr>
+    <tr><td>permission</td><td>权限点</td><td>code 形如 <code>student:read</code></td></tr>
+    <tr><td>user_role</td><td>用户-角色</td><td>联合主键</td></tr>
+    <tr><td>role_permission</td><td>角色-权限</td><td>联合主键</td></tr>
+    <tr><td>dict / dict_item</td><td>字典</td><td>7 组枚举统一管理</td></tr>
+    <tr><td>audit_log</td><td>操作日志</td><td>detail 存 JSON diff；不建外键，避免级联清空</td></tr>
+    <tr><td>attachment</td><td>附件</td><td>ref_type + ref_id 多态挂载</td></tr>
+  </tbody>
+</table>
+
+<h3 id="s3-3">3.3 学生表字段（重点）</h3>
+<p class="lead">相比 v1.2，这里变化最大：新增身份证（可空）、紧急联系人三字段、学制与层次、生源地、预计毕业年月、职务；删除监护人关联。</p>
+
+<table>
+  <thead><tr><th style="width:16%">分组</th><th style="width:24%">字段</th><th style="width:14%">类型</th><th>约束与说明</th></tr></thead>
+  <tbody>
+    <tr><td rowspan="2">标识</td><td><code>student_no</code></td><td>VARCHAR(20)</td><td><b>NOT NULL</b>，全库唯一（含软删除维度）</td></tr>
+    <tr><td><code>id_card</code></td><td>VARCHAR(18)</td><td><b>NULL 允许</b>，非空时全库唯一；18 位 + 校验位校验；展示脱敏</td></tr>
+    <tr><td rowspan="5">基本信息</td><td><code>name</code></td><td>VARCHAR(50)</td><td>NOT NULL</td></tr>
+    <tr><td><code>gender</code></td><td>TINYINT</td><td>1男 2女 0未知</td></tr>
+    <tr><td><code>birthday</code></td><td>DATE</td><td>NULL；可从身份证推导，导入时自动补</td></tr>
+    <tr><td><code>nation</code></td><td>VARCHAR(20)</td><td>默认「汉族」</td></tr>
+    <tr><td><code>politics</code></td><td>VARCHAR(20)</td><td>群众/共青团员/中共预备党员/中共党员</td></tr>
+    <tr><td rowspan="6">学籍</td><td><code>major_id</code></td><td>BIGINT</td><td><b>NOT NULL</b>，外键 → major</td></tr>
+    <tr><td><code>clazz_id</code></td><td>BIGINT</td><td><b>NULL 允许</b>（大类招生未分班），外键 → clazz</td></tr>
+    <tr><td><code>enroll_date</code></td><td>DATE</td><td>入学年月，NOT NULL</td></tr>
+    <tr><td><code>expect_grad_date</code></td><td>DATE</td><td>预计毕业年月；可由入学 + 专业学制推算后手工调整</td></tr>
+    <tr><td><code>status</code></td><td>TINYINT</td><td>1在读 2休学 3保留学籍 4转学 5退学 6毕业 7结业</td></tr>
+    <tr><td><code>position</code></td><td>VARCHAR(20)</td><td>NULL；班长/团支书/学习委员…（字典驱动，一人一职即可）</td></tr>
+    <tr><td rowspan="5">联系</td><td><code>phone</code></td><td>VARCHAR(20)</td><td>本人手机，列表默认脱敏 <code>138****5678</code></td></tr>
+    <tr><td><code>email</code></td><td>VARCHAR(100)</td><td>NULL</td></tr>
+    <tr><td><code>dorm</code></td><td>VARCHAR(50)</td><td>宿舍，如「紫荆 3-412」；NULL = 走读/校外住宿</td></tr>
+    <tr><td><code>address</code></td><td>VARCHAR(255)</td><td>家庭住址</td></tr>
+    <tr><td><code>source_place</code></td><td>VARCHAR(100)</td><td>生源地（省市），用于学籍统计</td></tr>
+    <tr><td rowspan="3">紧急联系人</td><td><code>emergency_name</code></td><td>VARCHAR(50)</td><td>NULL</td></tr>
+    <tr><td><code>emergency_relation</code></td><td>VARCHAR(20)</td><td>父/母/配偶/其他</td></tr>
+    <tr><td><code>emergency_phone</code></td><td>VARCHAR(20)</td><td>NULL；<b>不做脱敏</b>（紧急时须能直接拨）</td></tr>
+    <tr><td>其他</td><td><code>photo_url / remark</code></td><td>VARCHAR(255) / VARCHAR(500)</td><td>证件照；备注</td></tr>
+    <tr><td rowspan="5">审计</td><td><code>created_by</code></td><td>BIGINT</td><td>建档人</td></tr>
+    <tr><td><code>created_at</code></td><td>DATETIME(3)</td><td>建档时间</td></tr>
+    <tr><td><code>updated_at</code></td><td>DATETIME(3)</td><td>自动更新</td></tr>
+    <tr><td><code>updated_by</code></td><td>BIGINT</td><td>最后修改人</td></tr>
+    <tr><td><code>deleted_at</code></td><td>DATETIME(3)</td><td>软删除哨兵值 <code>1970-01-01 00:00:00.000</code></td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <b>身份证「可空」带来的三个连带决策</b><br>
+  ① <b>唯一索引必须是 <code>(id_card, deleted_at)</code></b>。因为 MySQL 唯一索引里 NULL 互不相等，多个空身份证不会冲突——这正是我们要的行为。若只对 <code>id_card</code> 建唯一索引反而也行，但软删除后复用会失败。<br>
+  ② <b>生日/性别可从身份证自动推导</b>：第 7-14 位是生日，第 17 位奇数为男偶数为女。导入时若这两列为空则自动补，减少录入量。<br>
+  ③ <b>不能因为"可空"就不做校验</b>：一旦填了就必须过格式与校验位。否则库里会混进「11010119900101123X 」这种带空格、或校验位错的值，后期清洗极麻烦。
+</div>
+
+<h3 id="s3-4">3.4 核心 DDL（节选）</h3>
+<p class="lead">完整脚本待方案确认后再出，这里只给出与 v1.2 差异最大的三张表，确认字段口径。</p>
+
+<pre><code><span class="k">CREATE TABLE</span> college (
+  id          BIGINT UNSIGNED <span class="k">NOT NULL AUTO_INCREMENT</span>,
+  code        VARCHAR(20)  <span class="k">NOT NULL</span> <span class="k">COMMENT</span> <span class="s">'学院编码, 如 CST'</span>,
+  name        VARCHAR(100) <span class="k">NOT NULL</span>,
+  leader      VARCHAR(50)  <span class="k">NULL</span>,
+  status      TINYINT      <span class="k">NOT NULL DEFAULT</span> 1,
+  created_at  DATETIME(3)  <span class="k">NOT NULL DEFAULT CURRENT_TIMESTAMP</span>(3),
+  deleted_at  DATETIME(3)  <span class="k">NOT NULL DEFAULT</span> <span class="s">'1970-01-01 00:00:00.000'</span>,
+  <span class="k">PRIMARY KEY</span> (id),
+  <span class="k">UNIQUE KEY</span> uk_college_code (code, deleted_at)
+) ENGINE=InnoDB <span class="k">DEFAULT CHARSET</span>=utf8mb4 <span class="k">COMMENT</span>=<span class="s">'学院'</span>;
+
+<span class="k">CREATE TABLE</span> major (
+  id             BIGINT UNSIGNED <span class="k">NOT NULL AUTO_INCREMENT</span>,
+  college_id     BIGINT UNSIGNED <span class="k">NOT NULL</span>,
+  code           VARCHAR(20)  <span class="k">NOT NULL</span> <span class="k">COMMENT</span> <span class="s">'专业编码, 如 SE'</span>,
+  name           VARCHAR(100) <span class="k">NOT NULL</span>,
+  edu_level      TINYINT      <span class="k">NOT NULL DEFAULT</span> 1 <span class="k">COMMENT</span> <span class="s">'1本科 2专科 3专升本 4研究生'</span>,
+  duration_years TINYINT      <span class="k">NOT NULL DEFAULT</span> 4 <span class="k">COMMENT</span> <span class="s">'学制年数'</span>,
+  status         TINYINT      <span class="k">NOT NULL DEFAULT</span> 1,
+  deleted_at     DATETIME(3)  <span class="k">NOT NULL DEFAULT</span> <span class="s">'1970-01-01 00:00:00.000'</span>,
+  <span class="k">PRIMARY KEY</span> (id),
+  <span class="k">UNIQUE KEY</span> uk_major_code (college_id, code, deleted_at),
+  <span class="k">CONSTRAINT</span> fk_major_college <span class="k">FOREIGN KEY</span> (college_id) <span class="k">REFERENCES</span> college (id)
+) ENGINE=InnoDB <span class="k">DEFAULT CHARSET</span>=utf8mb4 <span class="k">COMMENT</span>=<span class="s">'专业'</span>;
+
+<span class="k">CREATE TABLE</span> student (
+  id            BIGINT UNSIGNED <span class="k">NOT NULL AUTO_INCREMENT</span>,
+  student_no    VARCHAR(20)  <span class="k">NOT NULL</span>,
+  id_card       VARCHAR(18)  <span class="k">NULL</span> <span class="k">COMMENT</span> <span class="s">'身份证号, 可空; 非空时唯一'</span>,
+  name          VARCHAR(50)  <span class="k">NOT NULL</span>,
+  gender        TINYINT      <span class="k">NOT NULL DEFAULT</span> 0,
+  birthday      DATE         <span class="k">NULL</span>,
+  nation        VARCHAR(20)  <span class="k">NOT NULL DEFAULT</span> <span class="s">'汉族'</span>,
+  politics      VARCHAR(20)  <span class="k">NULL</span>,
+  major_id      BIGINT UNSIGNED <span class="k">NOT NULL</span>,
+  clazz_id      BIGINT UNSIGNED <span class="k">NULL</span> <span class="k">COMMENT</span> <span class="s">'大类招生未分班时为 NULL'</span>,
+  enroll_date   DATE         <span class="k">NOT NULL</span>,
+  expect_grad_date DATE      <span class="k">NULL</span>,
+  status        TINYINT      <span class="k">NOT NULL DEFAULT</span> 1 <span class="k">COMMENT</span> <span class="s">'1在读 2休学 3保留学籍 4转学 5退学 6毕业 7结业'</span>,
+  position      VARCHAR(20)  <span class="k">NULL</span> <span class="k">COMMENT</span> <span class="s">'班委职务'</span>,
+  phone         VARCHAR(20)  <span class="k">NULL</span>,
+  email         VARCHAR(100) <span class="k">NULL</span>,
+  dorm          VARCHAR(50)  <span class="k">NULL</span>,
+  address       VARCHAR(255) <span class="k">NULL</span>,
+  source_place  VARCHAR(100) <span class="k">NULL</span>,
+  emergency_name     VARCHAR(50) <span class="k">NULL</span>,
+  emergency_relation VARCHAR(20) <span class="k">NULL</span>,
+  emergency_phone    VARCHAR(20) <span class="k">NULL</span>,
+  photo_url     VARCHAR(255) <span class="k">NULL</span>,
+  remark        VARCHAR(500) <span class="k">NULL</span>,
+  created_by    BIGINT UNSIGNED <span class="k">NULL</span>,
+  updated_by    BIGINT UNSIGNED <span class="k">NULL</span>,
+  created_at    DATETIME(3) <span class="k">NOT NULL DEFAULT CURRENT_TIMESTAMP</span>(3),
+  updated_at    DATETIME(3) <span class="k">NOT NULL DEFAULT CURRENT_TIMESTAMP</span>(3) <span class="k">ON UPDATE CURRENT_TIMESTAMP</span>(3),
+  deleted_at    DATETIME(3) <span class="k">NOT NULL DEFAULT</span> <span class="s">'1970-01-01 00:00:00.000'</span>,
+  <span class="k">PRIMARY KEY</span> (id),
+  <span class="k">UNIQUE KEY</span> uk_student_no (student_no, deleted_at),
+  <span class="k">UNIQUE KEY</span> uk_id_card    (id_card,    deleted_at) <span class="k">COMMENT</span> <span class="s">'NULL 不参与唯一性判断'</span>,
+  <span class="k">KEY</span> idx_major_clazz (major_id, clazz_id, status, deleted_at),
+  <span class="k">KEY</span> idx_name (name),
+  <span class="k">CONSTRAINT</span> fk_stu_major <span class="k">FOREIGN KEY</span> (major_id) <span class="k">REFERENCES</span> major (id),
+  <span class="k">CONSTRAINT</span> fk_stu_clazz <span class="k">FOREIGN KEY</span> (clazz_id) <span class="k">REFERENCES</span> clazz (id)
+) ENGINE=InnoDB <span class="k">DEFAULT CHARSET</span>=utf8mb4 <span class="k">COMMENT</span>=<span class="s">'学生档案'</span>;</code></pre>
+
+<h3 id="s3-5">3.5 现有库清理清单</h3>
+<div class="note bad">
+  <b>重要</b>：你本机的 <code>class_manager</code> 库现在是 <b>29 张表</b>（v1.2 建的）。范围缩小后，其中 <b>17 张表已无用</b>。
+  方案确认后我会出一份迁移脚本：<b>先自动备份 → 再删多余表 → 再改 student/clazz 结构</b>，而不是让你手工 drop。
+</div>
+
+<table>
+  <thead><tr><th style="width:14%">处理</th><th>表</th><th style="width:26%">原因</th></tr></thead>
+  <tbody>
+    <tr><td><span class="badge rec">保留</span></td><td><code>clazz</code>、<code>student</code>、<code>sys_user</code>、<code>role</code>、<code>permission</code>、<code>user_role</code>、<code>role_permission</code>、<code>audit_log</code>、<code>dict</code>、<code>dict_item</code>、<code>attachment</code></td><td>11 张，继续使用（<code>clazz</code>/<code>student</code> 需改结构）</td></tr>
+    <tr><td><span class="badge p1">改造</span></td><td><code>student_class</code> → <code>student_change</code></td><td>原为"班级归属历史"，改为"学籍异动记录"，增加 change_type、reason、经办人</td></tr>
+    <tr><td><span class="badge p0">删除</span></td><td><code>guardian</code></td><td>监护人改存到 student 三个字段</td></tr>
+    <tr><td><span class="badge p0">删除</span></td><td><code>attendance</code>、<code>leave_request</code></td><td>考勤请假整体砍掉</td></tr>
+    <tr><td><span class="badge p0">删除</span></td><td><code>exam</code>、<code>exam_subject</code>、<code>score</code></td><td>成绩模块砍掉</td></tr>
+    <tr><td><span class="badge p0">删除</span></td><td><code>reward_punish</code>、<code>growth_record</code></td><td>德育成长砍掉</td></tr>
+    <tr><td><span class="badge p0">删除</span></td><td><code>notice</code>、<code>notice_read</code></td><td>通知沟通砍掉</td></tr>
+    <tr><td><span class="badge p0">删除</span></td><td><code>activity</code>、<code>activity_sign</code></td><td>活动日程砍掉</td></tr>
+    <tr><td><span class="badge p0">删除</span></td><td><code>fee_record</code></td><td>班费属班级日常，砍掉</td></tr>
+    <tr><td><span class="badge p0">删除</span></td><td><code>seat</code>、<code>duty</code>、<code>class_position</code>、<code>student_position</code></td><td>座位/值日/职务表砍掉；职务简化为 student.position 一个字段</td></tr>
+    <tr><td><span class="badge rec">新增</span></td><td><code>college</code>、<code>major</code></td><td>新增学院、专业两级</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 4 ============ -->
+<h2 id="s4" class="sec"><span class="num">04</span>技术方案</h2>
+
+<h3 id="s4-1">4.1 A / B 对比</h3>
+<p class="lead">方案范围缩小后，两条路都更轻了，但差异依旧。</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:16%">维度</th>
+      <th style="width:30%">A · Node 全栈<br><span style="font-weight:400;color:var(--tx3)">Next.js 15 + Prisma + MySQL</span></th>
+      <th style="width:30%">B · 前后端分离<br><span style="font-weight:400;color:var(--tx3)">Spring Boot 3 + Vue 3 + MySQL</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>本机可开工</td><td><span class="badge rec">立即可跑</span> Node 22 + MySQL 8.0.43 均已就绪</td><td><span class="badge p1">补一步</span> MySQL 已就绪、JDK 21 在位，缺 Maven（解压 zip 即可）</td></tr>
+    <tr><td>14 张表的 CRUD 工作量</td><td>低。Server Action + Zod 一份 schema 前后端复用</td><td>中。Controller/Service/Mapper/DTO 五层样板，每模块约 4 文件</td></tr>
+    <tr><td>数据模型变更成本</td><td>极低。<code>prisma db pull</code> 反向生成，改表后一条命令同步</td><td>中。改表要手工同步实体类与 Mapper XML</td></tr>
+    <tr><td>复杂统计</td><td>够用。本方案统计需求很轻（人数分布）</td><td>更强，但本方案用不上</td></tr>
+    <tr><td>部署</td><td>单体 + PM2，1C1G 可跑</td><td>Jar + Nginx，建议 2C4G</td></tr>
+    <tr><td>适合场景</td><td><b>自用/快速上线/单人维护</b></td><td><b>毕业设计答辩 / 学校 Java 团队接手</b></td></tr>
+  </tbody>
+</table>
+
+<h3 id="s4-2">4.2 选型建议</h3>
+<div class="note ok">
+  <b>推荐 A（Next.js + Prisma + MySQL）</b>：范围缩小后，本系统本质是"一个带权限的复杂表单系统"，这类需求恰好是 Node 全栈最省力的场景。相比原方案，现在少了考勤/成绩/报表的复杂 SQL，A 的唯一短板（重统计不如 Java 生态顺手）也就不重要了。<br><br>
+  <b>但如果你是拿它交毕业设计</b>，请选 B —— Spring Boot + Vue 3 在答辩场上是通用语言，评审看得懂、参考文献多。补 Maven 只要 5 分钟，其余（表结构、接口规范、权限模型）本文档原样可用。
+</div>
+
+<h4>选 A 的技术栈</h4>
+<table>
+  <thead><tr><th style="width:16%">层</th><th style="width:28%">选型</th><th>理由</th></tr></thead>
+  <tbody>
+    <tr><td>语言 / 框架</td><td>TypeScript + Next.js 15</td><td>页面与 API 一体；SSR 让列表首屏快</td></tr>
+    <tr><td>ORM</td><td>Prisma 6</td><td>从现有库 <code>db pull</code> 生成 model，自动带 <code>@@map</code></td></tr>
+    <tr><td>UI</td><td>Tailwind 4 + shadcn/ui</td><td>表单/表格/对话框现成可用，组件代码可自由改</td></tr>
+    <tr><td>表格</td><td>TanStack Table</td><td>排序/筛选/分页/列显隐/行选择开箱即用</td></tr>
+    <tr><td>表单</td><td>React Hook Form + Zod</td><td>同一份 Zod schema 前后端共用，含身份证校验</td></tr>
+    <tr><td>认证</td><td>Auth.js 或自研（httpOnly Cookie）</td><td>会话不放 localStorage，防 XSS 窃取</td></tr>
+    <tr><td>密码</td><td>argon2id</td><td>不可逆加盐哈希</td></tr>
+    <tr><td>Excel</td><td>SheetJS（xlsx）</td><td>导入导出、中文表头、校验位计算</td></tr>
+    <tr><td>部署</td><td>PM2 + Nginx</td><td>不引入 Docker/K8s，运维复杂度归零</td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <b>环境已验证（不用再查）</b>：MySQL 8.0.43 运行中、3306 监听、utf8mb4、UTC+8；应用账号 <code>cm_app</code> 已建（仅 <code>class_manager.*</code> 权限，实测越权被拒）；连接配置在 <code>config/db.local.env</code>（已 gitignore）。唯一要注意：密码含 <code>#</code>，连接串里须写成 <code>%23</code>。
+</div>
+
+<!-- ============ 5 ============ -->
+<h2 id="s5" class="sec"><span class="num">05</span>接口规范</h2>
+
+<table>
+  <thead><tr><th style="width:40%">方法与路径</th><th>语义</th></tr></thead>
+  <tbody>
+    <tr><td><code>GET /api/students?page=1&amp;pageSize=20&amp;keyword=张&amp;collegeId=1&amp;status=1</code></td><td>分页列表（筛选 + 模糊搜 + 排序）</td></tr>
+    <tr><td><code>GET /api/students/:id</code></td><td>详情（服务端按数据范围校验 + 字段脱敏）</td></tr>
+    <tr><td><code>POST /api/students</code></td><td>建档</td></tr>
+    <tr><td><code>PATCH /api/students/:id</code></td><td>局部更新（只传变化字段，便于生成 diff 日志）</td></tr>
+    <tr><td><code>DELETE /api/students/:id</code></td><td>软删除（进回收站）</td></tr>
+    <tr><td><code>POST /api/students/import</code></td><td>批量导入（先返回校验报告，确认后提交）</td></tr>
+    <tr><td><code>GET /api/students/export</code></td><td>按筛选导出 xlsx（身份证按权限决定是否包含/脱敏）</td></tr>
+    <tr><td><code>POST /api/students/:id/changes</code></td><td>录入学籍异动（同时联动更新 student.status / clazz_id）</td></tr>
+    <tr><td><code>GET /api/org/tree</code></td><td>学院-专业-班级树（含各级人数）</td></tr>
+  </tbody>
+</table>
+
+<pre><code><span class="c">// 成功</span>
+{ <span class="s">"code"</span>: 0, <span class="s">"message"</span>: <span class="s">"ok"</span>, <span class="s">"data"</span>: { ... } }
+
+<span class="c">// 校验失败：字段级错误，前端直接标红</span>
+{ <span class="s">"code"</span>: 40001, <span class="s">"message"</span>: <span class="s">"参数校验失败"</span>,
+  <span class="s">"errors"</span>: { <span class="s">"studentNo"</span>: <span class="s">"学号已存在"</span>, <span class="s">"idCard"</span>: <span class="s">"身份证校验位不正确"</span> } }
+
+<span class="c">// 越权</span>
+{ <span class="s">"code"</span>: 40301, <span class="s">"message"</span>: <span class="s">"无权访问该学生"</span>, <span class="s">"data"</span>: null }</code></pre>
+
+<table>
+  <thead><tr><th style="width:16%">错误码段</th><th style="width:26%">含义</th><th>示例</th></tr></thead>
+  <tbody>
+    <tr><td>400xx</td><td>参数 / 校验</td><td>40001 校验失败、40002 学号重复、40003 身份证校验位错误</td></tr>
+    <tr><td>401xx</td><td>未认证</td><td>40101 未登录、40102 会话过期、40103 密码错误次数超限</td></tr>
+    <tr><td>403xx</td><td>无权限</td><td>40301 越权访问、40302 角色无此操作、40303 需敏感字段授权</td></tr>
+    <tr><td>404xx</td><td>不存在</td><td>40401 学生不存在或已删除</td></tr>
+    <tr><td>409xx</td><td>状态冲突</td><td>40901 学院下仍有专业不可删、40902 该学籍状态不允许此异动</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 6 ============ -->
+<h2 id="s6" class="sec"><span class="num">06</span>MySQL 适配约定</h2>
+<p class="lead">本机实测确认的约束，原样保留——这些与模块范围无关，仍然全部适用。</p>
+
+<table>
+  <thead><tr><th style="width:5%">#</th><th style="width:20%">约定</th><th>原因</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>全小写下划线命名</td><td>本机 <code>lower_case_table_names=1</code>，Linux 为 0。驼峰表名迁环境必崩</td></tr>
+    <tr><td>2</td><td>Prisma 必须 @@map</td><td><code>@@map("student")</code> 钉死，否则 Prisma 会建出 <code>Student</code></td></tr>
+    <tr><td>3</td><td>主键 BIGINT 自增</td><td>InnoDB 聚簇索引，UUID 随机主键会页分裂、写入变慢</td></tr>
+    <tr><td>4</td><td>字符集三处一致 utf8mb4</td><td>库/表/连接都要；连接串显式 <code>?charset=utf8mb4</code></td></tr>
+    <tr><td>5</td><td><b>软删除用哨兵值不用 NULL</b></td><td>MySQL 唯一索引视 NULL 各不相同 → <code>UNIQUE(student_no, deleted_at)</code> 在 NULL 时<strong>完全不生效</strong>。已实测：重复学号返回 <code>ERROR 1062</code> 证明约束生效</td></tr>
+    <tr><td>6</td><td>枚举用 TINYINT + 字典表</td><td>不用原生 ENUM，加值要锁表 ALTER</td></tr>
+    <tr><td>7</td><td>时间 DATETIME(3)</td><td>本机已确认 UTC+8，直接存本地时间，不混用</td></tr>
+    <tr><td>8</td><td>避开保留字</td><td><code>date</code>/<code>order</code>/<code>desc</code>/<code>condition</code> 不做列名</td></tr>
+    <tr><td>9</td><td>注意严格模式</td><td>已开启 <code>ONLY_FULL_GROUP_BY</code> + <code>STRICT_TRANS_TABLES</code>：手写统计 SQL 需全列进 GROUP BY；超长/缺值直接报错，校验必须做在前端</td></tr>
+    <tr><td>10</td><td>外键显式建索引</td><td>配合 <code>EXPLAIN</code> 验证</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 7 ============ -->
+<h2 id="s7" class="sec"><span class="num">07</span>实施路线</h2>
+<p class="lead">范围缩小后，M0–M3 就能交付一个可真实使用的系统。约 12 天（单人、每天投入数小时）。</p>
+
+<div class="tl">
+  <div class="ph">
+    <div class="pt">M0 · 数据库裁剪与骨架<span>第 1 天</span></div>
+    <div class="pd">备份现有库 → 删 17 张无用表 → 新增 <code>college</code>/<code>major</code>、改 <code>student</code> 与 <code>clazz</code> → <code>prisma db pull</code> → 项目脚手架跑通「登录 → 空列表」。</div>
+  </div>
+  <div class="ph">
+    <div class="pt">M1 · 组织架构（先有树再有叶子）<span>第 2–3 天</span></div>
+    <div class="pd">学院/专业/班级三级的增删改查 + 组织树视图 + 删除前占用校验。这一层不做完，学生档案的归属字段就是空的。</div>
+  </div>
+  <div class="ph">
+    <div class="pt">M2 · 学生档案 CRUD（核心）<span>第 4–7 天</span></div>
+    <div class="pd">列表（分页/搜索/多条件筛选）+ 新建/编辑表单（含身份证校验位）+ 详情页分区 + 软删除回收站 + 字段级脱敏。这块占时间最多，值得慢。</div>
+  </div>
+  <div class="ph">
+    <div class="pt">M3 · 权限与账号<span>第 8–9 天</span></div>
+    <div class="pd">4 角色 RBAC + 数据范围双层校验 + 侧边栏按权限渲染 + 越权测试用例（A 班辅导员访问 B 班学生必须 403）。</div>
+  </div>
+  <div class="ph">
+    <div class="pt">M4 · Excel 导入导出<span>第 10–11 天</span></div>
+    <div class="pd">模板生成、逐行校验定位、冲突清单、事务入库；按筛选导出含脱敏开关。<b>做完这步就可以交给真实辅导员试用。</b></div>
+  </div>
+  <div class="ph">
+    <div class="pt">M5 · 学籍异动 + 审计 + 上线加固<span>第 12 天</span></div>
+    <div class="pd">异动录入与时间轴、变更 diff 日志、备份定时任务、移动端适配、索引与 N+1 检查。</div>
+  </div>
+</div>
+
+<!-- ============ 8 ============ -->
+<h2 id="s8" class="sec"><span class="num">08</span>风险与避坑</h2>
+
+<table>
+  <thead><tr><th style="width:22%">风险</th><th style="width:10%">影响</th><th>应对</th></tr></thead>
+  <tbody>
+    <tr><td>横向越权（改 URL 看别班学生）</td><td>高</td><td>所有 by-id 接口在服务端按数据范围二次校验；写测试断言「A 班辅导员访问 B 班学生 → 403」</td></tr>
+    <tr><td>身份证泄露</td><td>高</td><td>列表默认脱敏；明文查看/导出需授权并记审计；日志里禁止打印完整身份证</td></tr>
+    <tr><td>身份证脏数据</td><td>中</td><td>「可空」不等于「不校验」。填了必须过 18 位 + 校验位 + 去空格；导入时统一 trim</td></tr>
+    <tr><td>Excel 导入半成功</td><td>高</td><td>全量校验 → 确认 → 单事务写入，失败整批回滚并给行号列名</td></tr>
+    <tr><td>软删除与唯一索引打架</td><td>中</td><td>§6 第 5 条，哨兵值方案已实测通过</td></tr>
+    <tr><td>直接改 status 绕过异动记录</td><td>中</td><td>接口层面禁止直接改 <code>status</code>，只能通过「录入学籍异动」联动更新。否则状态与异动历史会脱节</td></tr>
+    <tr><td>删除学院/专业导致数据悬空</td><td>中</td><td>删除前校验下级占用，有则拒绝（<code>40901</code>）；不做级联删除</td></tr>
+    <tr><td>没备份、硬盘坏了</td><td>高</td><td>每日 <code>mysqldump</code> + 异地一份；<b>上线前必须验证能真的恢复</b></td></tr>
+    <tr><td>班级必填导致大类招生学生无处安放</td><td>中</td><td><code>student.clazz_id</code> 允许 NULL，<code>major_id</code> 必填（见 §1.1）</td></tr>
+  </tbody>
+</table>
+
+<footer>
+  高校学生信息管理系统 · 方案清单 v2.0（范围精简版）· 2026-10-27<br>
+  本次仅交付方案，未改代码与数据库脚本。确认字段口径与 A/B 技术栈后，再出迁移脚本与项目骨架。
+</footer>
+
+</main>
+</div>
+</body>
+</html>

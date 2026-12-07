@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>班级管理信息系统 · 技术方案与功能清单</title>
+<style>
+  :root{
+    --bg:#0e1014; --bg2:#12151b; --panel:#161a22; --panel2:#1b202a;
+    --line:#252b37; --line2:#2f3745;
+    --tx:#e7eaf0; --tx2:#a8b1c1; --tx3:#6e7889;
+    --acc:#5b8cff; --acc-d:#3a63c8; --teal:#2dd4bf; --amber:#f0a92c;
+    --red:#ef5350; --green:#3fbf7f; --purple:#a78bfa;
+    --mono:"Cascadia Code","JetBrains Mono",Consolas,"Courier New",monospace;
+    --sans:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--tx); font-family:var(--sans);
+    font-size:15px; line-height:1.75; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--acc);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* ---------- 布局 ---------- */
+  .wrap{display:flex;max-width:1440px;margin:0 auto}
+  nav{
+    width:236px;flex:0 0 236px;position:sticky;top:0;height:100vh;
+    padding:28px 18px;border-right:1px solid var(--line);
+    overflow-y:auto;background:var(--bg2);
+  }
+  nav .brand{font-size:13px;letter-spacing:.14em;color:var(--tx3);text-transform:uppercase;margin-bottom:4px}
+  nav .brand-sub{font-size:15px;font-weight:600;color:var(--tx);margin-bottom:22px;line-height:1.4}
+  nav a.item{
+    display:block;padding:7px 10px;border-radius:6px;color:var(--tx2);
+    font-size:13.5px;border-left:2px solid transparent;margin-bottom:1px;
+  }
+  nav a.item:hover{background:var(--panel);color:var(--tx);text-decoration:none}
+  nav a.item.sub{padding-left:22px;font-size:13px;color:var(--tx3)}
+  main{flex:1;min-width:0;padding:44px 52px 100px}
+
+  /* ---------- 头部 ---------- */
+  header.hero{
+    border-bottom:1px solid var(--line);padding-bottom:30px;margin-bottom:38px;
+  }
+  .kicker{font-size:12px;letter-spacing:.18em;color:var(--acc);font-weight:600;margin-bottom:12px}
+  h1{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.25;margin-bottom:12px}
+  .hero p{color:var(--tx2);max-width:760px;font-size:15px}
+  .meta{display:flex;gap:26px;flex-wrap:wrap;margin-top:20px;font-size:12.5px;color:var(--tx3)}
+  .meta b{color:var(--tx2);font-weight:500}
+
+  /* ---------- 通用 ---------- */
+  h2{
+    font-size:23px;font-weight:650;margin:52px 0 8px;letter-spacing:-.01em;
+    padding-top:12px;display:flex;align-items:center;gap:12px;
+  }
+  h2 .num{
+    font-family:var(--mono);font-size:13px;color:var(--acc);background:rgba(91,140,255,.1);
+    border:1px solid rgba(91,140,255,.25);border-radius:5px;padding:2px 7px;font-weight:500;
+  }
+  h3{font-size:16.5px;font-weight:650;margin:30px 0 10px;color:var(--tx)}
+  h4{font-size:14px;font-weight:650;margin:20px 0 8px;color:var(--teal);letter-spacing:.02em}
+  .lead{color:var(--tx2);margin-bottom:18px;max-width:860px}
+  p{margin-bottom:12px}
+  .sec{border-top:1px solid var(--line);margin-top:14px}
+
+  code{
+    font-family:var(--mono);font-size:.88em;background:var(--panel2);
+    border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:#cfe0ff;
+  }
+  pre{
+    background:var(--bg2);border:1px solid var(--line);border-radius:9px;
+    padding:16px 18px;overflow-x:auto;margin:14px 0 18px;font-size:12.8px;line-height:1.7;
+  }
+  pre code{background:none;border:none;padding:0;color:#c7d2e4;font-size:inherit}
+  pre .c{color:#5d6b80}
+  pre .k{color:#8ab4ff}
+  pre .s{color:#8bd6a0}
+  pre .t{color:#f0a92c}
+
+  table{width:100%;border-collapse:collapse;margin:14px 0 22px;font-size:13.4px}
+  th{
+    text-align:left;padding:9px 12px;background:var(--panel2);color:var(--tx2);
+    font-weight:600;font-size:12.5px;letter-spacing:.03em;border-bottom:1px solid var(--line2);
+    white-space:nowrap;
+  }
+  td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--tx2)}
+  td:first-child{color:var(--tx)}
+  tbody tr:hover{background:rgba(255,255,255,.017)}
+
+  .badge{
+    display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:4px;
+    font-family:var(--mono);letter-spacing:.02em;white-space:nowrap;
+  }
+  .p0{background:rgba(239,83,80,.13);color:#ff8a85;border:1px solid rgba(239,83,80,.3)}
+  .p1{background:rgba(240,169,44,.13);color:#f3bd63;border:1px solid rgba(240,169,44,.3)}
+  .p2{background:rgba(110,120,137,.15);color:#98a3b5;border:1px solid rgba(110,120,137,.3)}
+  .rec{background:rgba(63,191,127,.13);color:#5fd39a;border:1px solid rgba(63,191,127,.32)}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:18px 0 24px}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;
+  }
+  .card.hl{border-color:rgba(91,140,255,.45);background:linear-gradient(180deg,rgba(91,140,255,.07),rgba(91,140,255,.015))}
+  .card .ct{font-size:14px;font-weight:650;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .card .cd{font-size:13px;color:var(--tx2);line-height:1.65}
+  .card .big{font-family:var(--mono);font-size:26px;font-weight:600;color:var(--acc);line-height:1.2;margin:4px 0 6px}
+
+  .note{
+    border-left:3px solid var(--acc);background:rgba(91,140,255,.055);
+    padding:12px 16px;border-radius:0 7px 7px 0;margin:16px 0 20px;font-size:13.6px;color:var(--tx2);
+  }
+  .note.warn{border-color:var(--amber);background:rgba(240,169,44,.055)}
+  .note.warn b{color:#f3bd63}
+  .note.ok{border-color:var(--green);background:rgba(63,191,127,.05)}
+  .note.ok b{color:#5fd39a}
+  .note b{color:#a9c4ff}
+
+  ul.clean{list-style:none;margin:10px 0 18px}
+  ul.clean li{position:relative;padding-left:18px;margin-bottom:7px;color:var(--tx2);font-size:13.8px}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:11px;width:5px;height:5px;border-radius:50%;background:var(--acc);opacity:.6}
+  ol.steps{margin:12px 0 20px 18px;color:var(--tx2);font-size:13.8px}
+  ol.steps li{margin-bottom:8px;padding-left:4px}
+
+  /* 层级图 */
+  .layers{display:flex;flex-direction:column;gap:8px;margin:20px 0 26px}
+  .layer{
+    display:grid;grid-template-columns:110px 1fr;gap:16px;align-items:center;
+    background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:13px 16px;
+  }
+  .layer .lt{
+    font-family:var(--mono);font-size:11.5px;color:var(--tx3);letter-spacing:.06em;
+    text-transform:uppercase;border-right:1px solid var(--line);padding-right:12px;
+  }
+  .layer .lc{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    font-size:12.5px;background:var(--panel2);border:1px solid var(--line2);
+    border-radius:5px;padding:3px 9px;color:var(--tx2);
+  }
+  .chip.a{border-color:rgba(91,140,255,.4);color:#a9c4ff;background:rgba(91,140,255,.08)}
+  .chip.t{border-color:rgba(45,212,191,.35);color:#7ee6d8;background:rgba(45,212,191,.07)}
+
+  /* 路线图 */
+  .tl{position:relative;margin:22px 0 10px;padding-left:26px}
+  .tl::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:1px;background:var(--line2)}
+  .tl .ph{position:relative;margin-bottom:24px}
+  .tl .ph::before{
+    content:"";position:absolute;left:-24px;top:6px;width:9px;height:9px;border-radius:50%;
+    background:var(--bg);border:2px solid var(--acc);
+  }
+  .tl .ph.done::before{background:var(--green);border-color:var(--green)}
+  .tl .pt{font-size:14.5px;font-weight:650;margin-bottom:4px}
+  .tl .pt span{font-family:var(--mono);font-size:11.5px;color:var(--tx3);font-weight:400;margin-left:8px}
+  .tl .pd{font-size:13.4px;color:var(--tx2)}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media(max-width:1080px){
+    .two{grid-template-columns:1fr}
+    nav{display:none}
+    main{padding:28px 20px 70px}
+  }
+  footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);color:var(--tx3);font-size:12.5px}
+  .filetree{font-family:var(--mono);font-size:12.6px;line-height:1.85;color:var(--tx2)}
+  .filetree .d{color:#a9c4ff}
+  .filetree .cm{color:#5d6b80}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav>
+  <div class="brand">Blueprint</div>
+  <div class="brand-sub">班级管理信息系统<br>技术方案 v1.2</div>
+  <a class="item" href="#s0">0 · 结论先行</a>
+  <a class="item sub" href="#s0-1">环境实测结果</a>
+  <a class="item" href="#s1">1 · 技术方案对比</a>
+  <a class="item sub" href="#s1-1">1.1 三套候选栈</a>
+  <a class="item sub" href="#s1-2">1.2 选型结论</a>
+  <a class="item" href="#s2">2 · 功能清单</a>
+  <a class="item sub" href="#s2-1">2.1 模块总览</a>
+  <a class="item sub" href="#s2-2">2.2 逐模块明细</a>
+  <a class="item sub" href="#s2-3">2.3 权限矩阵</a>
+  <a class="item" href="#s3">3 · 架构方案</a>
+  <a class="item sub" href="#s3-1">3.1 分层架构</a>
+  <a class="item sub" href="#s3-2">3.2 技术栈清单</a>
+  <a class="item sub" href="#s3-3">3.3 目录结构</a>
+  <a class="item sub" href="#s3-4">3.4 数据库连接配置</a>
+  <a class="item" href="#s4">4 · 数据库设计</a>
+  <a class="item sub" href="#s4-1">4.1 实体关系</a>
+  <a class="item sub" href="#s4-2">4.2 表清单</a>
+  <a class="item sub" href="#s4-3">4.3 核心 DDL</a>
+  <a class="item sub" href="#s4-4">4.4 MySQL 适配约定</a>
+  <a class="item" href="#s5">5 · 接口规范</a>
+  <a class="item" href="#s6">6 · 关键设计决策</a>
+  <a class="item" href="#s7">7 · 实施路线</a>
+  <a class="item" href="#s8">8 · 风险与避坑</a>
+</nav>
+
+<main>
+
+<header class="hero">
+  <div class="kicker">CLASS MANAGEMENT INFORMATION SYSTEM</div>
+  <h1>班级管理信息系统<br>技术方案与功能清单</h1>
+  <p>面向班主任 / 班委日常班务的一体化管理系统。本文档覆盖：技术栈选型论证、完整功能清单与优先级、分层架构、数据库模型、接口规范、关键设计决策、实施路线与风险清单。</p>
+  <div class="meta">
+    <div><b>版本</b> v1.2（实跑验证）</div>
+    <div><b>日期</b> 2026-10-27</div>
+    <div><b>目标形态</b> Web 优先 · 移动端适配</div>
+    <div><b>数据规模</b> 单班 30–60 人 · 多班 1000 人级</div>
+    <div><b>数据库</b> MySQL 8.0.43（本机实测运行中）</div>
+  </div>
+</header>
+
+<!-- ============ 0 ============ -->
+<h2 id="s0"><span class="num">00</span>结论先行</h2>
+<p class="lead">如果只读一段，读这段。</p>
+
+<div class="cards">
+  <div class="card hl">
+    <div class="ct">推荐技术栈</div>
+    <div class="big">Next.js 15 + Prisma</div>
+    <div class="cd">TypeScript 全栈单体，数据库直接接你现有的 <b>MySQL 8.0.43</b>。不需要 SQLite、不需要 Docker、不需要 Maven。Navicat 继续作为日常查库与建表工具，与代码侧并行不冲突。</div>
+  </div>
+  <div class="card">
+    <div class="ct">架构形态</div>
+    <div class="big">模块化单体</div>
+    <div class="cd">不做微服务。班级系统的并发量是「几十人点几下」，拆微服务只会把运维成本从 0 抬到 100，换不来任何收益。按业务模块分包、预留拆分边界即可。</div>
+  </div>
+  <div class="card">
+    <div class="ct">落地节奏</div>
+    <div class="big">P0 先跑通</div>
+    <div class="cd">P0（约 12 项）能覆盖 80% 真实班务：<b>学生档案 CRUD + 班级 + 登录权限 + Excel 导入导出 + 通知公告</b>。先让它真实用起来，再按 P1/P2 长功能。</div>
+  </div>
+</div>
+
+<div class="note ok">
+  <b>环境检验已升级为「实跑验证」（2026-10-27）</b>：拿到 root 凭据后已<strong>真实连上 MySQL 并跑完全部脚本</strong>——建库、建表、灌数据、自检、备份、权限隔离，六项全部通过，无一条报错。下面所有结论都有执行输出为依据，不再是推测。
+</div>
+
+<h3 id="s0-1">本机环境实测结果</h3>
+<table>
+  <thead><tr><th style="width:22%">组件</th><th style="width:14%">状态</th><th>实测依据</th></tr></thead>
+  <tbody>
+    <tr><td>MySQL Server</td><td><span class="badge rec">8.0.43 运行中</span></td><td>服务 <code>MySQL80</code> Running / Automatic；`SELECT VERSION()` = 8.0.43，`version_comment` = MySQL Community Server - GPL；root 凭据已验证可连接</td></tr>
+    <tr><td>端口</td><td><span class="badge rec">正常</span></td><td>0.0.0.0:3306、[::]:3306、33060（X Protocol）LISTENING</td></tr>
+    <tr><td>字符集</td><td><span class="badge rec">utf8mb4</span></td><td>`@@character_set_server` = utf8mb4，`@@collation_server` = utf8mb4_0900_ai_ci——正是本项目需要的</td></tr>
+    <tr><td>sql_mode</td><td><span class="badge p1">严格模式</span></td><td><code>ONLY_FULL_GROUP_BY, STRICT_TRANS_TABLES, NO_ZERO_IN_DATE, NO_ZERO_DATE, ERROR_FOR_DIVISION_BY_ZERO, NO_ENGINE_SUBSTITUTION</code></td></tr>
+    <tr><td>时区</td><td><span class="badge rec">UTC+8</span></td><td>`@@time_zone` = SYSTEM，<code>NOW()</code> 与 <code>UTC_TIMESTAMP()</code> 差 8 小时，即中国标准时间</td></tr>
+    <tr><td>安装路径</td><td><span class="badge rec">标准布局</span></td><td>程序 <code>C:\Program Files\MySQL\MySQL Server 8.0</code>；配置 <code>C:\ProgramData\MySQL\MySQL Server 8.0\my.ini</code></td></tr>
+    <tr><td>配套工具</td><td><span class="badge rec">齐全</span></td><td>Navicat Premium 16.0.11、MySQL Workbench 8.0 CE、MySQL Shell 8.0.43、Router 8.0</td></tr>
+    <tr><td>已有业务库</td><td><span class="badge p2">3 个</span></td><td><code>stu_manage</code>（3 表）、<code>tsg</code>（3 表）、<code>demo01</code>（2 表）——<b>本项目未做任何改动</b>，全部新建在独立 schema <code>class_manager</code></td></tr>
+    <tr><td>Node.js</td><td><span class="badge rec">v22.22.2</span></td><td>可直跑 Next.js 15</td></tr>
+    <tr><td>Git</td><td><span class="badge rec">2.55.0</span></td><td>已装（系统级）</td></tr>
+    <tr><td>JDK</td><td><span class="badge rec">21 + 26 双版本</span></td><td><code>C:\Program Files\Java\jdk-21</code> 与 <code>jdk-26.0.2.1</code>；PATH 默认指向 26</td></tr>
+    <tr><td>Maven</td><td><span class="badge p2">未安装</span></td><td>无安装目录。但 Maven 是免安装 zip，解压即用，不涉及 MSI 权限问题</td></tr>
+    <tr><td>Docker</td><td><span class="badge p2">未安装</span></td><td>本项目不需要</td></tr>
+  </tbody>
+</table>
+
+<h4>实跑验证结果（六项，全部通过）</h4>
+<table>
+  <thead><tr><th style="width:6%">#</th><th style="width:26%">验证项</th><th style="width:12%">结果</th><th>实测输出</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>建表 <code>01_schema.sql</code></td><td><span class="badge rec">通过</span></td><td>29 张表、35 个外键、非 utf8mb4 表 <b>0</b> 张，退出码 0</td></tr>
+    <tr><td>2</td><td>初始化 <code>02_seed.sql</code></td><td><span class="badge rec">通过</span></td><td>角色 5、权限点 28、权限映射 82、字典项 29、班级 1、学生 6、监护人 6、考试 1、成绩 16、考勤 12</td></tr>
+    <tr><td>3</td><td>自检 <code>03_verify.sql</code></td><td><span class="badge rec">通过</span></td><td>14 项数据量与期望全部吻合；语文/数学均分 125.1、英语 118.2；总分排名 412.5 / 390.5 / 388.5…；EXPLAIN 命中 <code>idx_clazz_status</code></td></tr>
+    <tr><td>4</td><td>软删除唯一索引</td><td><span class="badge rec">通过</span></td><td>直接插重复学号 → <code>ERROR 1062 Duplicate entry '20260301-1970-01-01 00:00:00.000'</code>（被正确拦截）；软删除后同学号重新插入 → 成功，同学号 2 行</td></tr>
+    <tr><td>5</td><td>备份 <code>mysqldump</code></td><td><span class="badge rec">通过</span></td><td>导出 45 KB，含 29 条 <code>CREATE TABLE</code>，中文「高一(3)班」完整无乱码；库体积 1264 KB</td></tr>
+    <tr><td>6</td><td>权限隔离 <code>04_app_user.sql</code></td><td><span class="badge rec">通过</span></td><td><code>cm_app</code> 读 class_manager 正常；访问 <code>stu_manage</code> → <code>ERROR 1142</code>；建库 → <code>ERROR 1044</code></td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <b>严格模式的三个后果（已实测，写代码时会撞上）</b><br>
+  ① <code>ONLY_FULL_GROUP_BY</code>：<code>SELECT name, COUNT(*) FROM student GROUP BY clazz_id</code> 会直接报错，非聚合列必须全部进 GROUP BY。ORM 自动生成的 SQL 一般没问题，手写统计 SQL 时要注意。<br>
+  ② <code>STRICT_TRANS_TABLES</code>：字符串超长、NOT NULL 缺值、日期非法都是<strong>直接报错</strong>而不是静默截断——这是好事（避免脏数据），但表单校验必须做在前面，否则用户看到的是 500 而不是友好提示。<br>
+  ③ <code>NO_ZERO_DATE</code>：<code>'0000-00-00'</code> 写入会失败。所以才用 <code>'1970-01-01 00:00:00.000'</code> 做软删除哨兵值，而不是零日期。
+</div>
+
+<div class="note warn">
+  <b>顺带发现一个旧库的坏味道</b>：<code>stu_manage.tb_student</code> 里 <code>password varchar(20)</code> 存的是明文，
+  表用 <code>utf8mb3_general_ci</code>（存不了 emoji、部分生僻字），学号直接当主键且兼任登录名。
+  本项目<strong>刻意避开这三点</strong>：密码只存 argon2id/bcrypt 哈希、字符集统一 utf8mb4、主键用与业务无关的自增 ID。
+  旧库仅 3 条数据，无迁移价值，保留原样不动。
+</div>
+
+<div class="note">
+  <b>一个必须知道的配置事实</b>：`my.ini` 里 <code>lower_case_table_names=1</code>（已实测确认）。这意味着 Windows 上<strong>表名对大小写不敏感</strong>——本地建 <code>Student</code> 表能跑，迁到 Linux 生产机会因为找不到 <code>student</code> 而整站崩。所以本项目约定<strong>所有表名/字段名一律小写下划线</strong>，并用 Prisma 的 <code>@@map</code> 强制映射，从源头消除这个坑（详见 §4.4）。
+</div>
+
+<!-- ============ 1 ============ -->
+<h2 id="s1" class="sec"><span class="num">01</span>技术方案对比</h2>
+<p class="lead">调研了当前主流的三类做法（自研 B/S、前后端分离 Java 体系、低代码/小程序 SaaS），按「你现在的真实处境」打分。</p>
+
+<h3 id="s1-1">1.1 三套候选栈</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:15%">维度</th>
+      <th style="width:28%">A · Node 全栈<br><span style="font-weight:400;color:var(--tx3)">Next.js + Prisma + MySQL</span></th>
+      <th style="width:28%">B · 前后端分离（Java）<br><span style="font-weight:400;color:var(--tx3)">Spring Boot 3 + Vue 3 + MySQL</span></th>
+      <th style="width:29%">C · 低代码 / 小程序 SaaS<br><span style="font-weight:400;color:var(--tx3)">现成平台或班级小程序</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>本机可立即开工</td>
+      <td><span class="badge rec">是</span> Node 22 + MySQL 8.0.43 均已就绪，<code>npm i</code> 即可跑</td>
+      <td><span class="badge p1">接近</span> MySQL 已在跑；只缺 Maven（解压 zip 即可，无需 MSI）</td>
+      <td><span class="badge rec">是</span> 但改不了底层</td>
+    </tr>
+    <tr>
+      <td>首次跑起来耗时</td>
+      <td>10 分钟（建库 + 迁移 + 启动）</td>
+      <td>半天（Maven 配置 + 拉 Spring 依赖，国内需配镜像）</td>
+      <td>1 小时（注册 + 建班）</td>
+    </tr>
+    <tr>
+      <td>开发效率</td>
+      <td>高。前后端同一语言，类型自动贯穿，Server Action 免写大量 CRUD 胶水</td>
+      <td>中。Controller→Service→Mapper→DTO→VO 五层样板，CRUD 一个模块约 4 个文件</td>
+      <td>最高（不写代码），但只到平台边界为止</td>
+    </tr>
+    <tr>
+      <td>复杂业务承载</td>
+      <td>高。复杂统计、自定义字段、审批流都能写</td>
+      <td>很高。强类型 + 事务 + 生态成熟，最适合长期演进</td>
+      <td>低。一碰个性化报表/特殊流程就卡死</td>
+    </tr>
+    <tr>
+      <td>移动端 / 微信</td>
+      <td>响应式 + 可转 PWA；小程序需另开 Taro/uni-app</td>
+      <td>同上，需另开小程序端</td>
+      <td>原生小程序/H5，微信内体验最好</td>
+    </tr>
+    <tr>
+      <td>部署成本</td>
+      <td>低。单体 + 复用现有 MySQL，本机可直接跑，也可上 1C2G 小机器</td>
+      <td>中。Jar + MySQL + Nginx，建议 2C4G</td>
+      <td>零运维（租），但按年付费、数据不在自己手里</td>
+    </tr>
+    <tr>
+      <td>数据主权 / 隐私</td>
+      <td>完全自有，学生身份证等敏感数据不出本地</td>
+      <td>完全自有</td>
+      <td>存第三方，教育数据合规风险</td>
+    </tr>
+    <tr>
+      <td>适合场景</td>
+      <td><b>自用/小团队真实上线、快速验证、单机内网部署</b></td>
+      <td><b>毕业设计答辩、学校统一平台、需长期多人协作维护</b></td>
+      <td><b>只要「能用」、不打算维护代码</b></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="s1-2">1.2 选型结论</h3>
+
+<div class="two">
+  <div>
+    <h4>选 A 的理由（推荐）</h4>
+    <ul class="clean">
+      <li><b>数据库不用另起炉灶</b>：MySQL 8.0.43 已在跑，Prisma 只需一行 <code>DATABASE_URL</code> 就接上；Navicat 继续用来查表、看数据、应急改数据，与代码侧不冲突。</li>
+      <li><b>环境增量成本最低</b>：A 是唯一不需要 Maven 的方案，你现在缺的东西为零。</li>
+      <li><b>Prisma schema 就是数据字典</b>，<code>prisma migrate</code> 自动生成版本化 SQL，改表不用手写 ALTER，也不会漏改测试库。</li>
+      <li><b>类型从数据库贯穿到表单</b>：改一个字段名，编译期就报错，这是防低级错误最有效的手段。</li>
+      <li>一套代码天然响应式，手机浏览器直接可用，省掉单独的小程序端。</li>
+    </ul>
+  </div>
+  <div>
+    <h4>什么情况下改用 B / C</h4>
+    <ul class="clean">
+      <li><b>要交毕业设计 / 论文里要写架构</b> → 选 B。Spring Boot + Vue 是答辩场上的"通用语言"，评审看得懂、参考文献多。</li>
+      <li><b>学校已有 Java 技术团队要接手维护</b> → 选 B。别给运维团队留一个他们不会改的系统。</li>
+      <li><b>已有 Java 项目资产要复用</b>（统一登录、旧学生库）→ 选 B，直接对接。</li>
+      <li><b>只需要通知 + 打卡、完全不打算自己维护</b> → 选 C。但注意：免费班级小程序普遍有次数上限，且学生/家长信息存在第三方，教育行业合规上不占优。</li>
+      <li><b>必须微信内原生体验</b>（订阅消息推送、扫码签到）→ A/B 之外再加一个 uni-app 小程序端，共用同一套后端 API。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="note ok">
+  <b>这两条路现在都通了，判断标准只有一句话</b>：<br>
+  ① 给自己班 / 学校<strong>真实使用</strong>，希望尽快跑起来 → <b>选 A</b>。<br>
+  ② 这份东西要<strong>交毕业设计、写进论文、或交给 Java 团队接手</strong> → <b>选 B</b>。补一个 Maven（解压 zip，5 分钟）+ JDK 21 就位，其余本文档的表结构、接口规范、权限模型<strong>原样可用</strong>。<br>
+  两条路的<strong>数据库设计、功能清单、权限矩阵、实施路线完全相同</strong>，差异只在实现层。所以先定 A 也不构成技术债——真需要 Java 版时，SQL 和接口文档直接搬。
+</div>
+
+<!-- ============ 2 ============ -->
+<h2 id="s2" class="sec"><span class="num">02</span>功能清单</h2>
+<p class="lead">按 <b>P0 / P1 / P2</b> 三级标注优先级。<b>P0</b> = 不做系统就没意义；<b>P1</b> = 高频刚需，第二迭代；<b>P2</b> = 加分项，视精力。</p>
+
+<h3 id="s2-1">2.1 模块总览（11 个业务域）</h3>
+
+<div class="cards">
+  <div class="card"><div class="ct">01 组织与权限</div><div class="cd">多班级、账号、角色、数据范围隔离</div></div>
+  <div class="card"><div class="ct">02 学生档案</div><div class="cd">系统核心。CRUD + 导入导出 + 变更留痕</div></div>
+  <div class="card"><div class="ct">03 班务管理</div><div class="cd">班委、座位、值日、分组</div></div>
+  <div class="card"><div class="ct">04 考勤请假</div><div class="cd">点名、统计、请假审批流</div></div>
+  <div class="card"><div class="ct">05 成绩管理</div><div class="cd">录入、统计、排名、趋势、成绩单</div></div>
+  <div class="card"><div class="ct">06 德育成长</div><div class="cd">奖惩、量化考核、评语、成长档案</div></div>
+  <div class="card"><div class="ct">07 班费资产</div><div class="cd">收支记账、公示、物资借还</div></div>
+  <div class="card"><div class="ct">08 通知沟通</div><div class="cd">公告、已读回执、家校联系记录</div></div>
+  <div class="card"><div class="ct">09 活动日程</div><div class="cd">班会活动、班级日历、待办</div></div>
+  <div class="card"><div class="ct">10 统计报表</div><div class="cd">看板、多班对比、学生画像、学期报告</div></div>
+  <div class="card"><div class="ct">11 系统管理</div><div class="cd">字典、日志、回收站、备份、学期归档</div></div>
+</div>
+
+<h3 id="s2-2">2.2 逐模块功能明细</h3>
+
+<h4>01 · 组织与权限</h4>
+<table>
+  <thead><tr><th style="width:22%">功能</th><th>说明</th><th style="width:9%">优先级</th></tr></thead>
+  <tbody>
+    <tr><td>班级管理</td><td>建班、班级信息（班名、年级、届别、班主任、教室）、班级启停用</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>账号管理</td><td>新建账号、重置密码、启用禁用、绑定学生/教师身份</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>登录认证</td><td>账号密码登录（密码 argon2 加盐哈希）、会话保持、退出登录</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>角色与权限</td><td>RBAC：角色 → 权限点 → 菜单/接口；数据范围限定到「本班」</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>学生-班级归属</td><td>支持转班、留级，保留历史归属记录（不覆盖历史）</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>年级/多班管理</td><td>年级下挂多班，班主任只看自己班，年级组长看全年级</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>自助注册 / 邀请码</td><td>学生扫码凭邀请码入班，免人工建号</td><td><span class="badge p2">P2</span></td></tr>
+    <tr><td>微信扫码登录</td><td>微信 OAuth，免记密码</td><td><span class="badge p2">P2</span></td></tr>
+  </tbody>
+</table>
+
+<h4>02 · 学生档案（系统核心，务必做扎实）</h4>
+<table>
+  <thead><tr><th style="width:22%">功能</th><th>说明</th><th style="width:9%">优先级</th></tr></thead>
+  <tbody>
+    <tr><td>档案增删改查</td><td>学号、姓名、性别、出生日期、民族、政治面貌、籍贯、家庭住址、宿舍/走读、入学日期、状态</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>联系方式</td><td>本人手机；监护人姓名、关系、电话、工作单位（支持多监护人）</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>列表检索</td><td>关键词模糊搜（姓名/学号/手机）、按状态+性别+职务组合筛选、排序、分页</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>Excel 批量导入</td><td>下载模板 → 上传校验 → 逐行报错定位 → 确认入库（事务，失败整批回滚）</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>Excel 导出</td><td>按当前筛选条件导出，字段可选，中文表头</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>唯一性与查重</td><td>学号班内唯一、身份证号全局唯一，导入前预校验并给出冲突清单</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>照片与附件</td><td>证件照上传（裁剪压缩）、获奖证书/体检表等附件挂载</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>变更留痕</td><td>每次修改记录 who / when / 字段 before→after，可回溯</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>自定义扩展字段</td><td>字典驱动的自定义字段（如"是否住校""特长"），不改表结构即可加</td><td><span class="badge p2">P2</span></td></tr>
+    <tr><td>批量操作</td><td>批量改状态/转班/删除，Excel 打印通讯录</td><td><span class="badge p2">P2</span></td></tr>
+  </tbody>
+</table>
+
+<h4>03 · 班务管理</h4>
+<table>
+  <thead><tr><th style="width:22%">功能</th><th>说明</th><th style="width:9%">优先级</th></tr></thead>
+  <tbody>
+    <tr><td>班委/职务任命</td><td>职务字典（班长/团支书/学习委员…）、任期起止、一人多职</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>座位表</td><td>可视化网格排座、拖拽换座、按行列生成、导出图片；支持"考场模式"另存一套</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>值日 / 卫生轮值</td><td>按周或按天轮值、自动轮转、值日打卡</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>学习小组</td><td>分组（含组长）、小组积分排行</td><td><span class="badge p2">P2</span></td></tr>
+    <tr><td>班级公约</td><td>富文本班规，全班可见</td><td><span class="badge p2">P2</span></td></tr>
+  </tbody>
+</table>
+
+<h4>04 · 考勤与请假</h4>
+<table>
+  <thead><tr><th style="width:22%">功能</th><th>说明</th><th style="width:9%">优先级</th></tr></thead>
+  <tbody>
+    <tr><td>每日点名</td><td>一键全班默认出勤，只标异常（迟到/早退/事假/病假/旷课），30 秒点完一个班</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>考勤查询统计</td><td>按学生/日期段/状态查；周月出勤率、异常次数排行</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>请假申请审批</td><td>学生（或家长代提）提交 → 班主任审批（同意/驳回+理由）→ 自动写入考勤</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>异常预警</td><td>连续旷课 ≥N 次、月迟到 ≥N 次，列表中高亮并推送班主任</td><td><span class="badge p2">P2</span></td></tr>
+    <tr><td>考勤导出 / 打印</td><td>月度考勤汇总表，可直接打印上交</td><td><span class="badge p2">P2</span></td></tr>
+  </tbody>
+</table>
+
+<h4>05 · 成绩管理</h4>
+<table>
+  <thead><tr><th style="width:22%">功能</th><th>说明</th><th style="width:9%">优先级</th></tr></thead>
+  <tbody>
+    <tr><td>考试建档</td><td>考试名称、类型（月考/期中/期末/周测）、日期、科目与满分（一门考试多科目）</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>成绩录入</td><td>表格式批量录入（按科目一张表，Tab 键顺序跳转）、支持缺考/免考标记</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>成绩导入</td><td>Excel 按"学号+科目+分数"三列导入，自动匹配学生并报错定位</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>自动统计</td><td>总分、班名次、均分、最高/最低、及格率、优秀率、分数段分布</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>个人成绩单</td><td>单学生多科目条形图 + 多次考试折线趋势 + 名次进退步</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>成绩单导出/推送</td><td>导出个人成绩单 PDF/图片；私密推送给家长（每人只看自己孩子）</td><td><span class="badge p2">P2</span></td></tr>
+    <tr><td>偏科分析</td><td>标准分（Z-Score）对比，标出显著偏弱科目</td><td><span class="badge p2">P2</span></td></tr>
+  </tbody>
+</table>
+
+<h4>06 · 德育与成长</h4>
+<table>
+  <thead><tr><th style="width:22%">功能</th><th>说明</th><th style="width:9%">优先级</th></tr></thead>
+  <tbody>
+    <tr><td>奖惩记录</td><td>类型（表扬/警告/违纪）、事由、时间、佐证附件、录入人</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>量化考核积分</td><td>加减分规则可配，月度/学期自动累计排行</td><td><span class="badge p2">P2</span></td></tr>
+    <tr><td>综合素质评价</td><td>德智体美劳五维评分 + 雷达图</td><td><span class="badge p2">P2</span></td></tr>
+    <tr><td>期末评语</td><td>模板库 + 变量替换（姓名/名次/特长），批量生成后逐人微调</td><td><span class="badge p2">P2</span></td></tr>
+    <tr><td>成长档案时间轴</td><td>按学生聚合照片、荣誉、活动、成绩，形成一条成长线，可导出</td><td><span class="badge p2">P2</span></td></tr>
+  </tbody>
+</table>
+
+<h4>07 · 班费与资产</h4>
+<table>
+  <thead><tr><th style="width:22%">功能</th><th>说明</th><th style="width:9%">优先级</th></tr></thead>
+  <tbody>
+    <tr><td>收支记账</td><td>收入（收班费/赞助）、支出（金额、用途、日期、经办人、票据照片）</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>余额与公示</td><td>实时余额、全班可见明细、按月对账单导出（这是班费最容易起争议的地方，透明化很值）</td><td><span class="badge p2">P2</span></td></tr>
+    <tr><td>物资借还</td><td>班级图书/体育器材台账，借出归还登记与逾期提醒</td><td><span class="badge p2">P2</span></td></tr>
+  </tbody>
+</table>
+
+<h4>08 · 通知与沟通</h4>
+<table>
+  <thead><tr><th style="width:22%">功能</th><th>说明</th><th style="width:9%">优先级</th></tr></thead>
+  <tbody>
+    <tr><td>通知公告</td><td>发布/编辑/撤回、置顶、附件、指定接收范围（全班/班委/指定人）</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>已读回执</td><td>谁读了谁没读一目了然，可一键催未读（家校沟通的核心痛点）</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>站内消息</td><td>铃铛未读数、消息列表、点击跳转</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>家校联系记录</td><td>家访/电话/面谈记录（时间、方式、内容、下次跟进）</td><td><span class="badge p2">P2</span></td></tr>
+    <tr><td>消息外发</td><td>短信 / 微信模板消息 / 邮件（需第三方账号，建议 P2 再看）</td><td><span class="badge p2">P2</span></td></tr>
+  </tbody>
+</table>
+
+<h4>09 · 活动与日程</h4>
+<table>
+  <thead><tr><th style="width:22%">功能</th><th>说明</th><th style="width:9%">优先级</th></tr></thead>
+  <tbody>
+    <tr><td>班级日历</td><td>考试、活动、缴费截止统一进日历，月/周视图</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>活动/班会管理</td><td>活动建档（时间地点主题）、报名/签到、照片与总结归档</td><td><span class="badge p2">P2</span></td></tr>
+    <tr><td>待办任务</td><td>任务分派给班委，带截止时间与完成状态</td><td><span class="badge p2">P2</span></td></tr>
+  </tbody>
+</table>
+
+<h4>10 · 统计与报表</h4>
+<table>
+  <thead><tr><th style="width:22%">功能</th><th>说明</th><th style="width:9%">优先级</th></tr></thead>
+  <tbody>
+    <tr><td>班级看板（首页）</td><td>总人数/男女比、今日出勤率、最近一次考试均分、班费余额、待办与未读提醒</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>图表可视化</td><td>成绩分布直方图、出勤趋势、科目均分对比、学生排名变化</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>多班对比</td><td>同年级各班均分/出勤率横向对比（年级组长视角）</td><td><span class="badge p2">P2</span></td></tr>
+    <tr><td>学生画像</td><td>成绩 + 考勤 + 奖惩 + 活动参与度合成为一页画像</td><td><span class="badge p2">P2</span></td></tr>
+    <tr><td>学期报告</td><td>一键生成学期班级总结（数据+图表），导出 PDF</td><td><span class="badge p2">P2</span></td></tr>
+  </tbody>
+</table>
+
+<h4>11 · 系统管理</h4>
+<table>
+  <thead><tr><th style="width:22%">功能</th><th>说明</th><th style="width:9%">优先级</th></tr></thead>
+  <tbody>
+    <tr><td>数据字典</td><td>性别、状态、职务、科目、请假类型等枚举统一配置，不硬编码</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>操作日志</td><td>登录日志 + 关键写操作审计（谁在何时改了什么），支持按人/时间检索</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>回收站</td><td>软删除，支持还原与彻底删除（防误删学生档案）</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>备份与恢复</td><td><code>mysqldump</code> 定时全量导出 + 保留 30 天；提供后台「立即备份/下载」按钮</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>学期/学年切换</td><td>学期归档：历史数据只读，新学期待初始化（清空归属，保留档案）</td><td><span class="badge p2">P2</span></td></tr>
+    <tr><td>文件管理</td><td>附件统一落盘 + 引用计数，删除孤儿文件</td><td><span class="badge p2">P2</span></td></tr>
+  </tbody>
+</table>
+
+<h3 id="s2-3">2.3 权限矩阵</h3>
+<p class="lead">角色：<b>管理员</b>（系统/年级）、<b>班主任</b>（教师）、<b>班委</b>（学生干部）、<b>学生</b>、<b>家长</b>（可选）。<br>✓ 完整权限　△ 只读/仅本人　— 无权限</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:26%">功能域</th><th>管理员</th><th>班主任</th><th>班委</th><th>学生</th><th>家长</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>学生档案</td><td>✓ 全部班级</td><td>✓ 本班增删改</td><td>△ 本班只读（脱敏）</td><td>△ 仅本人</td><td>△ 仅子女</td></tr>
+    <tr><td>班级/账号管理</td><td>✓</td><td>△ 本班账号</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td>角色权限配置</td><td>✓</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td>考勤点名</td><td>△ 只读</td><td>✓ 录入/修改</td><td>✓ 录入（可关闭）</td><td>△ 仅本人</td><td>△ 仅子女</td></tr>
+    <tr><td>请假审批</td><td>△ 只读</td><td>✓ 审批</td><td>—</td><td>✓ 申请</td><td>✓ 代申请</td></tr>
+    <tr><td>成绩录入</td><td>—</td><td>✓</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td>成绩查看</td><td>✓</td><td>✓ 本班</td><td>—</td><td>△ 仅本人</td><td>△ 仅子女</td></tr>
+    <tr><td>奖惩记录</td><td>△ 只读</td><td>✓</td><td>—</td><td>△ 仅本人</td><td>△ 仅子女</td></tr>
+    <tr><td>班费记账</td><td>△ 只读</td><td>✓</td><td>△ 只读明细</td><td>△ 只读公示</td><td>△ 只读公示</td></tr>
+    <tr><td>通知发布</td><td>✓ 全年级</td><td>✓ 本班</td><td>✓ 经班主任授权</td><td>—</td><td>—</td></tr>
+    <tr><td>统计报表</td><td>✓ 多班对比</td><td>✓ 本班</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td>系统设置/日志</td><td>✓</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+  </tbody>
+</table>
+
+<div class="note warn">
+  <b>最容易出事的一类漏洞是「横向越权」</b>：学生 A 把地址栏的 <code>/students/123</code> 改成 <code>/students/124</code> 就看到了别人的档案。<br>
+  所以权限必须<strong>在服务端按「数据范围」二次校验</strong>，不能只靠前端隐藏按钮。规则写成一句话：<em>任何 by-id 的读/写，都要校验该记录是否属于当前用户的可见范围（本班 / 本人 / 子女）。</em>
+</div>
+
+<!-- ============ 3 ============ -->
+<h2 id="s3" class="sec"><span class="num">03</span>架构方案</h2>
+
+<h3 id="s3-1">3.1 分层架构</h3>
+<p class="lead">模块化单体（Modular Monolith）。单个部署单元，内部按业务域分包，域之间只能通过 service 接口调用，不允许跨域直接查表——这样将来真需要拆分时，切面是现成的。</p>
+
+<div class="layers">
+  <div class="layer">
+    <div class="lt">Client</div>
+    <div class="lc">
+      <span class="chip">PC 浏览器（桌面优先）</span>
+      <span class="chip">手机浏览器（响应式）</span>
+      <span class="chip">PWA 添加到桌面</span>
+      <span class="chip">未来：uni-app 小程序</span>
+    </div>
+  </div>
+  <div class="layer">
+    <div class="lt">Gateway</div>
+    <div class="lc">
+      <span class="chip a">Nginx / Caddy（生产）</span>
+      <span class="chip">HTTPS 终止</span>
+      <span class="chip">静态资源缓存</span>
+      <span class="chip">gzip/br</span>
+    </div>
+  </div>
+  <div class="layer">
+    <div class="lt">Presentation</div>
+    <div class="lc">
+      <span class="chip a">React Server Components（列表/详情首屏）</span>
+      <span class="chip">Client Components（表单/交互）</span>
+      <span class="chip">Tailwind + shadcn/ui</span>
+      <span class="chip">Recharts 图表</span>
+    </div>
+  </div>
+  <div class="layer">
+    <div class="lt">Application</div>
+    <div class="lc">
+      <span class="chip a">Route Handlers /api/*</span>
+      <span class="chip">Server Actions（表单直连）</span>
+      <span class="chip t">中间件：鉴权 → 校验 → 限流</span>
+      <span class="chip">Zod 入参校验</span>
+      <span class="chip">统一响应与错误码</span>
+    </div>
+  </div>
+  <div class="layer">
+    <div class="lt">Domain</div>
+    <div class="lc">
+      <span class="chip">student</span><span class="chip">clazz</span><span class="chip">attendance</span>
+      <span class="chip">exam</span><span class="chip">notice</span><span class="chip">fee</span>
+      <span class="chip">rbac</span><span class="chip">audit</span>
+      <span class="chip t">纯业务规则，不依赖 HTTP 与 ORM 细节</span>
+    </div>
+  </div>
+  <div class="layer">
+    <div class="lt">Data</div>
+    <div class="lc">
+      <span class="chip a">Prisma ORM</span>
+      <span class="chip">事务 / 批量 upsert</span>
+      <span class="chip">MySQL 8.0.43（InnoDB / utf8mb4）</span>
+      <span class="chip">本地 /uploads 或 对象存储</span>
+    </div>
+  </div>
+</div>
+
+<h4>一次请求的链路（以「批量导入学生」为例）</h4>
+<pre><code><span class="c">// 1. 前端上传 xlsx → Server Action</span>
+<span class="k">export async function</span> importStudents(formData: FormData) {
+  <span class="c">// 2. 鉴权：会话有效？角色是否有 student:import 权限？</span>
+  <span class="k">const</span> user = <span class="k">await</span> requirePermission(<span class="s">'student:import'</span>);
+  <span class="k">const</span> buf  = Buffer.from(<span class="k">await</span> (formData.get(<span class="s">'file'</span>) <span class="k">as</span> File).arrayBuffer());
+
+  <span class="c">// 3. 解析 + 逐行校验（不落库，先出报告）</span>
+  <span class="k">const</span> rows = parseXlsx(buf);                    <span class="c">// SheetJS</span>
+  <span class="k">const</span> { valid, errors } = validateRows(rows, user.dataScope);
+
+  <span class="c">// 4. 事务写入：任一行失败则整批回滚，避免"导了一半"</span>
+  <span class="k">await</span> prisma.$transaction(<span class="k">async</span> (tx) =&gt; {
+    <span class="k">for</span> (<span class="k">const</span> r <span class="k">of</span> valid) <span class="k">await</span> tx.student.create({ data: r });
+  });
+
+  <span class="c">// 5. 审计 + 统一响应</span>
+  <span class="k">await</span> audit.log(user.id, <span class="s">'student.import'</span>, { count: valid.length });
+  <span class="k">return</span> ok({ inserted: valid.length, errors });
+}</code></pre>
+
+<h3 id="s3-2">3.2 技术栈清单</h3>
+<table>
+  <thead><tr><th style="width:16%">层</th><th style="width:24%">选型</th><th>理由</th></tr></thead>
+  <tbody>
+    <tr><td>语言</td><td>TypeScript 5.x</td><td>类型从 DB → API → 表单全程贯穿，改字段时编辑器直接报错，是防低级错误最有效的手段</td></tr>
+    <tr><td>框架</td><td>Next.js 15（App Router）</td><td>页面 + API 一体，SSR 让列表首屏快，Server Action 省掉一层 CRUD 胶水代码</td></tr>
+    <tr><td>UI 组件</td><td>Tailwind CSS 4 + shadcn/ui</td><td>组件代码复制进项目、可自由改，不像组件库那样被主题绑架；表格/对话框/表单都是现成的</td></tr>
+    <tr><td>表格</td><td>TanStack Table</td><td>排序、筛选、分页、列显隐、行选择开箱即用，复杂表格不必手搓</td></tr>
+    <tr><td>表单</td><td>React Hook Form + Zod</td><td>同一份 Zod schema 前后端复用，校验规则只写一处</td></tr>
+    <tr><td>ORM</td><td>Prisma 6</td><td>schema 即数据字典；迁移脚本版本化可回溯；换库只改 provider</td></tr>
+    <tr><td>数据库</td><td>MySQL 8.0.43（本机已运行）</td><td>复用现有实例，新建独立 schema <code>class_manager</code>，不碰你已有的库；InnoDB 事务 + 外键，utf8mb4 存中文与 emoji</td></tr>
+    <tr><td>DB 管理</td><td>Navicat Premium 16（已有）+ Prisma Migrate</td><td>日常查看/应急改数据用 Navicat；表结构变更以 Prisma 迁移脚本为准，避免两边各改一套</td></tr>
+    <tr><td>认证</td><td>Auth.js（或自研 JWT + httpOnly Cookie）</td><td>会话放 httpOnly Cookie，防 XSS 窃 token；自研也不复杂，但要记得加 CSRF 防护</td></tr>
+    <tr><td>密码</td><td>argon2id（或 bcrypt cost≥12）</td><td>不可逆加盐哈希，绝不存明文/MD5</td></tr>
+    <tr><td>Excel</td><td>SheetJS（xlsx）</td><td>读写 xlsx、兼容中文表头，班级数据交换的实际标准格式</td></tr>
+    <tr><td>图表</td><td>Recharts</td><td>React 生态最顺手的图表库，成绩分布/趋势够用</td></tr>
+    <tr><td>日志</td><td>pino（结构化 JSON）</td><td>轻量、异步、便于后续接采集</td></tr>
+    <tr><td>测试</td><td>Vitest（单元）+ Playwright（E2E）</td><td>至少给「权限越权」「导入回滚」「成绩统计」写测试，这三块最容易错</td></tr>
+    <tr><td>部署</td><td>PM2 / systemd + Nginx（单机）</td><td>一台 1C1G 云服务器足够；不引入 Docker/K8s，运维复杂度归零</td></tr>
+  </tbody>
+</table>
+
+<h3 id="s3-3">3.3 目录结构</h3>
+<pre class="filetree"><code><span class="d">class-manager/</span>
+├─ <span class="d">prisma/</span>
+│  ├─ schema.prisma          <span class="cm"># 数据模型（唯一事实来源）</span>
+│  ├─ seed.ts                <span class="cm"># 初始字典、管理员账号、演示数据</span>
+│  └─ <span class="d">migrations/</span>            <span class="cm"># 版本化 SQL，进 Git</span>
+├─ <span class="d">src/</span>
+│  ├─ <span class="d">app/</span>
+│  │  ├─ (auth)/login/page.tsx
+│  │  ├─ (admin)/            <span class="cm"># 需登录的布局，内含侧边栏+权限菜单</span>
+│  │  │  ├─ dashboard/page.tsx
+│  │  │  ├─ students/        <span class="cm"># 列表 / 新建 / [id] 详情 / import</span>
+│  │  │  ├─ attendance/
+│  │  │  ├─ exams/
+│  │  │  ├─ notices/
+│  │  │  └─ settings/
+│  │  └─ api/                <span class="cm"># 对外 REST 接口（给小程序/第三方留的）</span>
+│  ├─ <span class="d">modules/</span>               <span class="cm"># 业务域，每个域自成一包</span>
+│  │  ├─ student/{service.ts,schema.ts,queries.ts}
+│  │  ├─ attendance/
+│  │  ├─ exam/
+│  │  └─ rbac/
+│  ├─ <span class="d">lib/</span>
+│  │  ├─ db.ts               <span class="cm"># Prisma 单例</span>
+│  │  ├─ auth.ts             <span class="cm"># 会话与 requirePermission</span>
+│  │  ├─ audit.ts            <span class="cm"># 审计日志</span>
+│  │  ├─ response.ts         <span class="cm"># ok() / fail() / 错误码</span>
+│  │  └─ excel.ts            <span class="cm"># 导入导出封装</span>
+│  ├─ <span class="d">components/</span>            <span class="cm"># shadcn/ui + 业务组件（DataTable、SeatMap…）</span>
+│  └─ <span class="d">types/</span>
+├─ <span class="d">public/uploads/</span>           <span class="cm"># 附件（生产建议挂对象存储或独立磁盘）</span>
+├─ .env                      <span class="cm"># DATABASE_URL / SESSION_SECRET，不进 Git</span>
+└─ package.json</code></pre>
+
+<h3 id="s3-4">3.4 数据库连接配置（已生成，可直接用）</h3>
+<p class="lead">配置文件在 <code>config/db.local.env</code>，已被 <code>.gitignore</code> 排除，不会进版本库。</p>
+
+<pre><code><span class="c"># Prisma 读取这一行</span>
+DATABASE_URL=<span class="s">"mysql://cm_app:Cm7lT5k9WjfVNKzl%239@localhost:3306/class_manager?charset=utf8mb4&amp;connection_limit=10&amp;pool_timeout=20"</span></code></pre>
+
+<div class="note warn">
+  <b>密码里的 <code>#</code> 必须编码成 <code>%23</code>。</b>连接串是 URL，<code>#</code> 之后会被当作锚点整体丢弃，
+  于是真实密码变成 <code>Cm7lT5k9WjfVNKzl</code>，报「Access denied」但看配置文件完全正常——这类问题排查起来极费时间。
+  同理 <code>@</code>→<code>%40</code>、<code>:</code>→<code>%3A</code>、<code>/</code>→<code>%2F</code>。
+</div>
+
+<table>
+  <thead><tr><th style="width:20%">参数</th><th style="width:26%">值</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>账号</td><td><code>cm_app</code>@localhost</td><td>仅 <code>class_manager.*</code> 权限，非 root。实测越权访问其他库返回 1142</td></tr>
+    <tr><td>charset</td><td><code>utf8mb4</code></td><td>不写的话驱动可能回退，中文/emoji 变问号</td></tr>
+    <tr><td>connection_limit</td><td><code>10</code></td><td>单人/小团队够用；设为 1 会在并发请求时互相等待</td></tr>
+    <tr><td>pool_timeout</td><td><code>20</code> 秒</td><td>连接池等待上限，避免请求无限挂起</td></tr>
+    <tr><td>时区</td><td>不显式指定</td><td>MySQL 为 SYSTEM = UTC+8，与应用同区，直接存本地时间即可</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 4 ============ -->
+<h2 id="s4" class="sec"><span class="num">04</span>数据库设计</h2>
+<p class="lead">按第三范式设计，但对「历史快照」故意做冗余（成绩、考勤里存当时的姓名/班名），因为历史数据不应该随档案修改而变。</p>
+
+<h3 id="s4-1">4.1 实体关系</h3>
+<pre><code>  <span class="t">班级 clazz</span> ──1:N── <span class="t">学生 student</span> ──1:N── <span class="t">考勤 attendance</span>
+     │                  │  │
+     │                  │  ├──1:N── <span class="t">成绩 score</span> ──N:1── <span class="t">考试科目 exam_subject</span>
+     │                  │  │                                    │
+     │                  │  ├──1:N── <span class="t">奖惩 reward_punish</span>    ──N:1── <span class="t">考试 exam</span>
+     │                  │  ├──1:N── <span class="t">请假 leave_request</span>
+     │                  │  └──1:N── <span class="t">成长记录 growth_record</span>
+     │                  │
+     │                  └──N:M── <span class="t">班级归属 student_class</span>（保留转班历史）
+     │
+     ├──1:N── <span class="t">座位 seat</span> / <span class="t">值日 duty</span>
+     ├──1:N── <span class="t">通知 notice</span> ──1:N── <span class="t">已读 notice_read</span>
+     ├──1:N── <span class="t">班费 fee_record</span>
+     └──1:N── <span class="t">活动 activity</span> ──1:N── <span class="t">签到 activity_sign</span>
+
+  <span class="t">用户 user</span> ──N:M── <span class="t">角色 role</span> ──N:M── <span class="t">权限 permission</span>
+     └──0:1── <span class="t">学生 student</span>（学生/家长账号可绑定学生）
+
+  <span class="t">审计日志 audit_log</span>、<span class="t">数据字典 dict</span>、<span class="t">附件 attachment</span> 为横切表</code></pre>
+
+<h3 id="s4-2">4.2 表清单（29 张，与 <code>db/01_schema.sql</code> 一一对应）</h3>
+<table>
+  <thead><tr><th style="width:20%">表名</th><th style="width:12%">中文</th><th>要点</th></tr></thead>
+  <tbody>
+    <tr><td>clazz</td><td>班级</td><td>name、grade、enroll_year、head_teacher_id、room、status</td></tr>
+    <tr><td>sys_user</td><td>账号</td><td>username 唯一、password_hash、user_type、status、last_login_at（表名避开 MySQL 内置 user）</td></tr>
+    <tr><td>role / permission / user_role / role_permission</td><td>RBAC 四表</td><td>permission.code 形如 <code>student:update</code>；数据范围存在 role.data_scope</td></tr>
+    <tr><td>student</td><td>学生档案</td><td>student_no 唯一、id_card、性别、生日、民族、政治面貌、住址、宿舍、入学日、status、photo</td></tr>
+    <tr><td>guardian</td><td>监护人</td><td>student_id、姓名、关系、电话、工作单位（支持多监护人）</td></tr>
+    <tr><td>student_class</td><td>归属历史</td><td>student_id、clazz_id、start_date、end_date、reason（转班留痕）</td></tr>
+    <tr><td>class_position / student_position</td><td>职务</td><td>职务字典（避开 POSITION 函数名）+ 任职记录（任期起止）</td></tr>
+    <tr><td>attendance</td><td>考勤</td><td>(student_id, attend_date) 唯一；status 枚举、remark、recorded_by</td></tr>
+    <tr><td>leave_request</td><td>请假</td><td>type、start/end、reason、status（待审/通过/驳回）、approver_id、approve_remark</td></tr>
+    <tr><td>exam / exam_subject</td><td>考试 / 科目</td><td>exam 含类型与日期；subject 含科目名、满分、sort</td></tr>
+    <tr><td>score</td><td>成绩</td><td>(exam_subject_id, student_id) 唯一；score、absent 标记、class_rank 快照</td></tr>
+    <tr><td>reward_punish</td><td>奖惩</td><td>type（奖/惩）、category、points、reason、occurred_at、附件</td></tr>
+    <tr><td>growth_record</td><td>成长档案</td><td>student_id、type（荣誉/活动/作品）、title、content、occurred_at</td></tr>
+    <tr><td>notice / notice_read</td><td>通知 / 已读</td><td>scope（全班/指定人）、pinned、附件；read 表记 read_at</td></tr>
+    <tr><td>fee_record</td><td>班费</td><td>type（收/支）、amount、purpose、occurred_on、handler、receipt、balance_after</td></tr>
+    <tr><td>seat / duty</td><td>座位 / 值日</td><td>seat 存 row/col/student_id/plan_type；duty 存日期与人员</td></tr>
+    <tr><td>activity / activity_sign</td><td>活动 / 签到</td><td>主题、时间、地点、总结、照片；签到记 attended_at</td></tr>
+    <tr><td>audit_log</td><td>审计日志</td><td>user_id、action、target_type、target_id、detail(JSON)、ip、ua、created_at</td></tr>
+    <tr><td>dict / dict_item</td><td>字典</td><td>统一管理性别、状态、职务、科目、请假类型</td></tr>
+    <tr><td>attachment</td><td>附件</td><td>ref_type、ref_id、filename、path、size、mime、uploaded_by</td></tr>
+  </tbody>
+</table>
+
+<h3 id="s4-3">4.3 核心 DDL（MySQL 8.0 可直接执行）</h3>
+<p class="lead">下面这段可以在 Navicat 里新建查询直接跑。完整版见 <code>db/01_schema.sql</code>（29 张表，已含全部外键与索引）。<b>注意软删除的处理方式</b>——这里用「哨兵值」而不是 NULL，原因见 §4.4 第 9 条。</p>
+
+<pre><code><span class="k">CREATE DATABASE IF NOT EXISTS</span> class_manager
+  <span class="k">DEFAULT CHARACTER SET</span> utf8mb4 <span class="k">COLLATE</span> utf8mb4_0900_ai_ci;
+
+<span class="k">USE</span> class_manager;
+
+<span class="c">-- ========== 班级 ==========</span>
+<span class="k">CREATE TABLE</span> clazz (
+  id              BIGINT UNSIGNED <span class="k">NOT NULL AUTO_INCREMENT</span>,
+  name            VARCHAR(50)     <span class="k">NOT NULL</span> <span class="k">COMMENT</span> <span class="s">'班级名，如 高一(3)班'</span>,
+  grade           VARCHAR(20)     <span class="k">NOT NULL</span> <span class="k">COMMENT</span> <span class="s">'年级标识，如 2026'</span>,
+  enroll_year     SMALLINT        <span class="k">NOT NULL</span>,
+  head_teacher_id BIGINT UNSIGNED <span class="k">NULL</span>,
+  room            VARCHAR(50)     <span class="k">NULL</span>,
+  status          TINYINT         <span class="k">NOT NULL DEFAULT</span> 1 <span class="k">COMMENT</span> <span class="s">'1在读 0毕业'</span>,
+  created_at      DATETIME(3)     <span class="k">NOT NULL DEFAULT CURRENT_TIMESTAMP</span>(3),
+  updated_at      DATETIME(3)     <span class="k">NOT NULL DEFAULT CURRENT_TIMESTAMP</span>(3) <span class="k">ON UPDATE CURRENT_TIMESTAMP</span>(3),
+  deleted_at      DATETIME(3)     <span class="k">NOT NULL DEFAULT</span> <span class="s">'1970-01-01 00:00:00.000'</span>,
+  <span class="k">PRIMARY KEY</span> (id),
+  <span class="k">UNIQUE KEY</span> uk_clazz (name, enroll_year, deleted_at),
+  <span class="k">KEY</span> idx_grade (grade, status)
+) ENGINE=InnoDB <span class="k">DEFAULT CHARSET</span>=utf8mb4 <span class="k">COLLATE</span>=utf8mb4_0900_ai_ci <span class="k">COMMENT</span>=<span class="s">'班级'</span>;
+
+<span class="c">-- ========== 学生（核心表） ==========</span>
+<span class="k">CREATE TABLE</span> student (
+  id           BIGINT UNSIGNED <span class="k">NOT NULL AUTO_INCREMENT</span>,
+  student_no   VARCHAR(20)     <span class="k">NOT NULL</span> <span class="k">COMMENT</span> <span class="s">'学号'</span>,
+  name         VARCHAR(50)     <span class="k">NOT NULL</span>,
+  gender       TINYINT         <span class="k">NOT NULL DEFAULT</span> 0 <span class="k">COMMENT</span> <span class="s">'1男 2女 0未知'</span>,
+  birthday     DATE            <span class="k">NULL</span>,
+  id_card      VARCHAR(18)     <span class="k">NULL</span> <span class="k">COMMENT</span> <span class="s">'身份证号，展示时脱敏'</span>,
+  nation       VARCHAR(20)     <span class="k">NOT NULL DEFAULT</span> <span class="s">'汉族'</span>,
+  politics     VARCHAR(20)     <span class="k">NULL</span> <span class="k">COMMENT</span> <span class="s">'政治面貌'</span>,
+  native_place VARCHAR(100)    <span class="k">NULL</span>,
+  address      VARCHAR(255)    <span class="k">NULL</span>,
+  phone        VARCHAR(20)     <span class="k">NULL</span>,
+  dorm         VARCHAR(50)     <span class="k">NULL</span> <span class="k">COMMENT</span> <span class="s">'宿舍；NULL=走读'</span>,
+  enroll_date  DATE            <span class="k">NOT NULL</span>,
+  status       TINYINT         <span class="k">NOT NULL DEFAULT</span> 1 <span class="k">COMMENT</span> <span class="s">'1在读 2休学 3转出 4毕业'</span>,
+  photo_url    VARCHAR(255)    <span class="k">NULL</span>,
+  clazz_id     BIGINT UNSIGNED <span class="k">NOT NULL</span>,
+  created_by   BIGINT UNSIGNED <span class="k">NULL</span>,
+  created_at   DATETIME(3)     <span class="k">NOT NULL DEFAULT CURRENT_TIMESTAMP</span>(3),
+  updated_at   DATETIME(3)     <span class="k">NOT NULL DEFAULT CURRENT_TIMESTAMP</span>(3) <span class="k">ON UPDATE CURRENT_TIMESTAMP</span>(3),
+  deleted_at   DATETIME(3)     <span class="k">NOT NULL DEFAULT</span> <span class="s">'1970-01-01 00:00:00.000'</span>,
+  <span class="k">PRIMARY KEY</span> (id),
+  <span class="k">UNIQUE KEY</span> uk_student_no (student_no, deleted_at),  <span class="c">-- 软删除后学号可复用</span>
+  <span class="k">UNIQUE KEY</span> uk_id_card    (id_card,     deleted_at),  <span class="c">-- 同上，NULL 不影响</span>
+  <span class="k">KEY</span> idx_clazz_status (clazz_id, status, deleted_at), <span class="c">-- 列表主查询</span>
+  <span class="k">KEY</span> idx_name (name),
+  <span class="k">CONSTRAINT</span> fk_student_clazz <span class="k">FOREIGN KEY</span> (clazz_id) <span class="k">REFERENCES</span> clazz (id)
+) ENGINE=InnoDB <span class="k">DEFAULT CHARSET</span>=utf8mb4 <span class="k">COLLATE</span>=utf8mb4_0900_ai_ci <span class="k">COMMENT</span>=<span class="s">'学生档案'</span>;
+
+<span class="c">-- ========== 考勤（一天一条，天然幂等） ==========</span>
+<span class="k">CREATE TABLE</span> attendance (
+  id          BIGINT UNSIGNED <span class="k">NOT NULL AUTO_INCREMENT</span>,
+  student_id  BIGINT UNSIGNED <span class="k">NOT NULL</span>,
+  attend_date DATE            <span class="k">NOT NULL</span>,   <span class="c">-- 不用 date 做列名（易与类型关键字混淆）</span>
+  status      TINYINT         <span class="k">NOT NULL DEFAULT</span> 1 <span class="k">COMMENT</span> <span class="s">'1正常 2迟到 3早退 4事假 5病假 6旷课'</span>,
+  remark      VARCHAR(255)    <span class="k">NULL</span>,
+  recorded_by BIGINT UNSIGNED <span class="k">NULL</span>,
+  created_at  DATETIME(3)     <span class="k">NOT NULL DEFAULT CURRENT_TIMESTAMP</span>(3),
+  <span class="k">PRIMARY KEY</span> (id),
+  <span class="k">UNIQUE KEY</span> uk_att (student_id, attend_date),
+  <span class="k">KEY</span> idx_date_status (attend_date, status),
+  <span class="k">CONSTRAINT</span> fk_att_student <span class="k">FOREIGN KEY</span> (student_id) <span class="k">REFERENCES</span> student (id)
+) ENGINE=InnoDB <span class="k">DEFAULT CHARSET</span>=utf8mb4 <span class="k">COMMENT</span>=<span class="s">'考勤'</span>;
+
+<span class="c">-- ========== 成绩（分数用 DECIMAL，不用 FLOAT） ==========</span>
+<span class="k">CREATE TABLE</span> score (
+  id              BIGINT UNSIGNED <span class="k">NOT NULL AUTO_INCREMENT</span>,
+  exam_subject_id BIGINT UNSIGNED <span class="k">NOT NULL</span>,
+  student_id      BIGINT UNSIGNED <span class="k">NOT NULL</span>,
+  score           DECIMAL(5,2)    <span class="k">NULL</span> <span class="k">COMMENT</span> <span class="s">'缺考时为 NULL'</span>,
+  absent          TINYINT         <span class="k">NOT NULL DEFAULT</span> 0 <span class="k">COMMENT</span> <span class="s">'0正常 1缺考 2免考'</span>,
+  class_rank      SMALLINT        <span class="k">NULL</span> <span class="k">COMMENT</span> <span class="s">'统计时回写的名次快照'</span>,
+  <span class="k">PRIMARY KEY</span> (id),
+  <span class="k">UNIQUE KEY</span> uk_score (exam_subject_id, student_id),
+  <span class="k">KEY</span> idx_student (student_id)
+) ENGINE=InnoDB <span class="k">DEFAULT CHARSET</span>=utf8mb4 <span class="k">COMMENT</span>=<span class="s">'成绩'</span>;</code></pre>
+
+<h4>选 A 时对应的 Prisma 写法（含强制小写映射）</h4>
+<div class="note warn">
+  <b>下面是 v1.0 的手写草稿，只作字段含义参考，不要照抄。</b>因为现在已经有真实的 MySQL 库了，正确做法是<strong>反向生成</strong>：<br>
+  <code>npx prisma db pull</code> —— 直接从 <code>class_manager</code> 库读出 29 张表，自动生成带 <code>@@map</code> / <code>@map</code> 且类型完全对应的 model。<br>
+  这样「DDL 是唯一事实来源」，不会出现文档与库两张皮。手写 schema 只在「先设计后建表」时才需要。
+</div>
+<p class="lead">要点：Prisma 默认用「模型名」当表名（<code>Student</code> → 表 <code>Student</code>），这在 Linux 上会出事。必须用 <code>@@map</code> / <code>@map</code> 钉死（示例见 §4.4 末尾）。</p>
+
+<pre><code><span class="k">model</span> <span class="t">Clazz</span> {
+  id             String    @id @default(cuid())
+  name           String                        <span class="c">// 高一(3)班</span>
+  grade          String                        <span class="c">// 2026</span>
+  enrollYear     Int
+  headTeacherId  String?
+  room           String?
+  status         Int       @default(1)         <span class="c">// 1 在读 0 毕业</span>
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+  students       Student[]
+
+  @@unique([name, enrollYear])
+  @@index([grade, status])
+}
+
+<span class="k">model</span> <span class="t">Student</span> {
+  id           String    @id @default(cuid())
+  studentNo    String                          <span class="c">// 学号</span>
+  name         String
+  gender       Int                             <span class="c">// 1 男 2 女 0 未知</span>
+  birthday     DateTime?
+  idCard       String?                         <span class="c">// 身份证（脱敏展示）</span>
+  nation       String?   @default("汉族")
+  politics     String?                         <span class="c">// 政治面貌</span>
+  nativePlace  String?
+  address      String?
+  phone        String?
+  dorm         String?                         <span class="c">// 宿舍；空=走读</span>
+  enrollDate   DateTime
+  status       Int       @default(1)           <span class="c">// 1在读 2休学 3转出 4毕业</span>
+  photoUrl     String?
+  clazzId      String
+  clazz        Clazz     @relation(fields: [clazzId], references: [id])
+  guardians    Guardian[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  createdBy    String?
+  deletedAt    DateTime?
+
+  @@unique([studentNo])                        <span class="c">// 学号全局唯一</span>
+  @@unique([idCard])
+  @@index([clazzId, status])                   <span class="c">// 列表主查询</span>
+  @@index([name])                              <span class="c">// 模糊搜</span>
+  @@index([deletedAt])                         <span class="c">// 软删除过滤</span>
+}
+
+<span class="k">model</span> <span class="t">Attendance</span> {
+  id         String   @id @default(cuid())
+  studentId  String
+  date       DateTime @db.Date
+  status     Int                        <span class="c">// 1正常 2迟到 3早退 4事假 5病假 6旷课</span>
+  remark     String?
+  recordedBy String?
+  createdAt  DateTime @default(now())
+
+  @@unique([studentId, date])           <span class="c">// 一天一条，天然幂等</span>
+  @@index([date, status])               <span class="c">// 按日/按状态统计</span>
+}
+
+<span class="k">model</span> <span class="t">Score</span> {
+  id            String  @id @default(cuid())
+  examSubjectId String
+  studentId     String
+  score         Decimal? @db.Decimal(5, 2)   <span class="c">// 保留小数，避免浮点误差</span>
+  absent        Int     @default(0)          <span class="c">// 1 缺考 2 免考</span>
+  classRank     Int?                         <span class="c">// 统计时写入，避免每次实时算</span>
+
+  @@unique([examSubjectId, studentId])
+  @@index([studentId])
+}</code></pre>
+
+<div class="note">
+  <b>三个容易埋雷的字段设计</b><br>
+  ① 分数用 <code>Decimal</code> 而非 <code>Float</code>——浮点会让「59.5 四舍五入」这类统计出现 0.0001 的误差，家长一看就质疑。<br>
+  ② <code>classRank</code> 冗余存快照，但要在「录入/修改成绩」后重算，别指望查询时现算（几十人还扛得住，几百条科目就慢了）。<br>
+  ③ 考勤用 <code>(student_id, attend_date)</code> 唯一约束，让「重复点名」变成数据库层面不可能，比在代码里判重可靠得多。
+</div>
+
+<h3 id="s4-4">4.4 MySQL 适配约定（10 条，开工前定死）</h3>
+<p class="lead">这些是 MySQL 特有的、且会真实咬人的细节。写在文档里比写在某个人脑子里可靠。</p>
+
+<table>
+  <thead><tr><th style="width:6%">#</th><th style="width:20%">约定</th><th>原因 / 具体做法</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>命名全小写下划线</td><td>本机 <code>lower_case_table_names=1</code>，Linux 为 0。表名单数（<code>student</code> 不是 <code>students</code>），外键 <code>xxx_id</code>，时间 <code>*_at</code>，日期 <code>*_date</code>。</td></tr>
+    <tr><td>2</td><td>Prisma 必须 @@map</td><td><code>@@map("student")</code> + 字段级 <code>@map("student_no")</code>，否则 Prisma 会建出 <code>Student</code> 表，迁 Linux 直接崩。</td></tr>
+    <tr><td>3</td><td>主键用 BIGINT 自增</td><td>不用 UUID。InnoDB 是聚簇索引，随机主键会导致频繁页分裂、写入变慢、索引膨胀。自增主键顺序写，性能差好几倍。</td></tr>
+    <tr><td>4</td><td>字符集三处一致</td><td>库、表、连接都要 <code>utf8mb4</code>。连接串显式写 <code>?charset=utf8mb4</code>，否则驱动可能回退到 latin1，中文变问号。</td></tr>
+    <tr><td>5</td><td>分数金额用 DECIMAL</td><td><code>DECIMAL(5,2)</code> / <code>DECIMAL(10,2)</code>。FLOAT/DOUBLE 是二进制浮点，59.5 可能存成 59.499999，及格率统计就出错。</td></tr>
+    <tr><td>6</td><td>枚举用 TINYINT + 字典表</td><td>不用 MySQL 原生 <code>ENUM</code>——加一个值要 <code>ALTER TABLE</code> 锁表，且各语言驱动表现不一致。TINYINT 配 <code>dict_item</code> 表最灵活。</td></tr>
+    <tr><td>7</td><td>时间统一 DATETIME(3)</td><td>毫秒精度，足够排序去重。全局统一「存本地时间 Asia/Shanghai」或「存 UTC + 展示转换」，二选一，不要混。</td></tr>
+    <tr><td>8</td><td>避开保留字做列名</td><td><code>date</code>→<code>attend_date</code>、<code>order</code>→<code>sort_order</code>、<code>desc</code>→<code>description</code>、<code>status</code> 可用但 <code>condition</code> 不行。省掉满屏反引号。</td></tr>
+    <tr><td>9</td><td>软删除用哨兵值，<b>不用 NULL</b></td><td><b>关键坑</b>：MySQL 唯一索引里 NULL 被视为「各不相同」，<code>UNIQUE(student_no, deleted_at)</code> 在 deleted_at 为 NULL 时<strong>完全不生效</strong>——两条未删除的同号学生都能插进去。所以 <code>deleted_at</code> 设 <code>NOT NULL DEFAULT '1970-01-01 00:00:00.000'</code>，删除时写入真实时间。查询过滤条件为 <code>deleted_at = '1970-01-01 00:00:00.000'</code>。</td></tr>
+    <tr><td>10</td><td>外键显式建索引</td><td>InnoDB 会自动为外键建索引，但被别的联合索引「借用」后就可能缺失。显式 <code>KEY</code> 声明一遍，配合 <code>EXPLAIN</code> 验证。</td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <b>Prisma 侧的正确写法（骨架示例）</b>
+<pre style="margin-top:10px"><code>model Student {
+  id        BigInt   @id @default(autoincrement())
+  studentNo String   @map("student_no") @db.VarChar(20)
+  clazzId   BigInt   @map("clazz_id")
+  clazz     Clazz    @relation(fields: [clazzId], references: [id])
+  createdAt DateTime @default(now())  @map("created_at")
+  updatedAt DateTime @updatedAt       @map("updated_at")
+
+  @@unique([studentNo, deletedAt])
+  @@index([clazzId, status])
+  @@map("student")            <span class="c">// 没有这行，Linux 上就找不到表</span>
+}</code></pre>
+</div>
+
+<div class="note ok">
+  <b>数据量预估</b>：单班 50 人 × 6 科目 × 10 次考试 = 3000 条成绩/学期；三年 12 个班约 3.6 万条。考勤一年 50 人 × 200 天 = 1 万条/班。这个量级 MySQL 单表轻松扛住，<strong>不需要分库分表、不需要读写分离、不需要 Redis</strong>。别过度设计。
+</div>
+
+<!-- ============ 5 ============ -->
+<h2 id="s5" class="sec"><span class="num">05</span>接口规范</h2>
+<p class="lead">RESTful + 统一响应体。约定死这几条，前后端和小程序端都不用再扯皮。</p>
+
+<h4>URL 与语义</h4>
+<table>
+  <thead><tr><th style="width:34%">方法与路径</th><th>语义</th></tr></thead>
+  <tbody>
+    <tr><td><code>GET /api/students?page=1&amp;pageSize=20&amp;keyword=张&amp;status=1</code></td><td>分页列表（筛选 + 模糊搜 + 排序）</td></tr>
+    <tr><td><code>GET /api/students/:id</code></td><td>单条详情（服务端校验数据范围）</td></tr>
+    <tr><td><code>POST /api/students</code></td><td>新建</td></tr>
+    <tr><td><code>PATCH /api/students/:id</code></td><td>局部更新（只传变化字段，便于生成变更日志）</td></tr>
+    <tr><td><code>DELETE /api/students/:id</code></td><td>软删除（进回收站）</td></tr>
+    <tr><td><code>POST /api/students/import</code></td><td>批量导入（multipart，返回逐行错误）</td></tr>
+    <tr><td><code>GET /api/students/export</code></td><td>按筛选导出 xlsx</td></tr>
+    <tr><td><code>POST /api/attendance/batch</code></td><td>整班点名（数组批量 upsert）</td></tr>
+    <tr><td><code>POST /api/exams/:id/scores/batch</code></td><td>按科目批量录成绩（单事务）</td></tr>
+  </tbody>
+</table>
+
+<h4>统一响应体</h4>
+<pre><code><span class="c">// 成功</span>
+{ <span class="s">"code"</span>: 0, <span class="s">"message"</span>: <span class="s">"ok"</span>, <span class="s">"data"</span>: { ... } }
+
+<span class="c">// 分页</span>
+{ <span class="s">"code"</span>: 0, <span class="s">"data"</span>: {
+    <span class="s">"list"</span>: [ ... ], <span class="s">"page"</span>: 1, <span class="s">"pageSize"</span>: 20, <span class="s">"total"</span>: 47 } }
+
+<span class="c">// 失败（HTTP 状态码同时给对，别一律 200）</span>
+{ <span class="s">"code"</span>: 40301, <span class="s">"message"</span>: <span class="s">"无权访问其他班级的学生"</span>, <span class="s">"data"</span>: null }
+
+<span class="c">// 校验失败：字段级错误，前端直接标红</span>
+{ <span class="s">"code"</span>: 40001, <span class="s">"message"</span>: <span class="s">"参数校验失败"</span>,
+  <span class="s">"errors"</span>: { <span class="s">"studentNo"</span>: <span class="s">"学号已存在"</span>, <span class="s">"phone"</span>: <span class="s">"手机号格式错误"</span> } }</code></pre>
+
+<h4>错误码分段</h4>
+<table>
+  <thead><tr><th style="width:18%">段</th><th style="width:24%">含义</th><th>示例</th></tr></thead>
+  <tbody>
+    <tr><td>400xx</td><td>参数 / 校验错误</td><td>40001 校验失败、40002 学号重复</td></tr>
+    <tr><td>401xx</td><td>未认证</td><td>40101 未登录、40102 会话过期</td></tr>
+    <tr><td>403xx</td><td>无权限</td><td>40301 越权访问、40302 角色无此操作</td></tr>
+    <tr><td>404xx</td><td>资源不存在</td><td>40401 学生不存在或已删除</td></tr>
+    <tr><td>409xx</td><td>状态冲突</td><td>40901 该考试已锁定不可改分</td></tr>
+    <tr><td>500xx</td><td>服务端异常</td><td>50001 未捕获异常（日志带 traceId）</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 6 ============ -->
+<h2 id="s6" class="sec"><span class="num">06</span>关键设计决策</h2>
+<p class="lead">下面 6 条是这类系统「做完能用」和「做完能长期用」的分水岭，建议在写第一行业务代码前就定下来。</p>
+
+<div class="cards">
+  <div class="card">
+    <div class="ct">6.1 软删除 + 回收站</div>
+    <div class="cd">所有业务表加 <code>deleted_at</code>，查询默认带 <code>deleted_at = 哨兵值</code>。误删学生档案是班主任最怕的事故，回收站能救回来。<br><b>坑</b>：软删除行仍占用唯一索引，导致"删了学号建不了新的"。<b>而且这里有个 MySQL 陷阱</b>：若 <code>deleted_at</code> 允许为 NULL，<code>UNIQUE(student_no, deleted_at)</code> 在 NULL 时<strong>根本不生效</strong>（NULL 之间不判重）。正确做法见 §4.4 第 9 条：<code>deleted_at NOT NULL DEFAULT '1970-01-01 00:00:00.000'</code>。</div>
+  </div>
+  <div class="card">
+    <div class="ct">6.2 审计字段贯穿</div>
+    <div class="cd">每张表都带 <code>createdAt / updatedAt / createdBy</code>，关键表再加 <code>updatedBy</code>。不是为了合规表演，而是出问题时能回答"这个成绩是谁改的、什么时候改的"——这是家校纠纷里唯一能自证的东西。</div>
+  </div>
+  <div class="card">
+    <div class="ct">6.3 权限双层校验</div>
+    <div class="cd">第一层「能不能做」（角色是否有 <code>student:update</code>），第二层「能不能对这条做」（该学生是否在我可见范围内）。两层都必须在服务端。<br>前端隐藏按钮只是体验优化，<b>不是安全措施</b>。</div>
+  </div>
+  <div class="card">
+    <div class="ct">6.4 导入用事务，不半途入库</div>
+    <div class="cd">「上传 50 行，成功 30 行失败 20 行」是最难收拾的局面。正确做法：<b>先全量校验出报告 → 用户确认 → 单事务整批写入</b>，失败整批回滚。宁可让用户改完再传一次。</div>
+  </div>
+  <div class="card">
+    <div class="ct">6.5 敏感字段脱敏</div>
+    <div class="cd">身份证 <code>3301**********1234</code>、手机 <code>138****5678</code> 在列表和非本人视图中脱敏；导出全量数据需更高权限并记审计。班级系统里有未成年人信息，这条不能省。</div>
+  </div>
+  <div class="card">
+    <div class="ct">6.6 备份比任何功能都重要</div>
+    <div class="cd">每天定时 <code>mysqldump --single-transaction</code> 全量导出，gzip 压缩，保留 30 天，另存一份到网盘/对象存储。<b>密码不能写在命令行或脚本里</b>（会被 tasklist/日志看到），要用 <code>--defaults-extra-file</code> 指向一个仅管理员可读的配置文件。<b>没有备份的班级系统不是系统，是定时炸弹。</b>这一项归在 P0。</div>
+  </div>
+</div>
+
+<!-- ============ 7 ============ -->
+<h2 id="s7" class="sec"><span class="num">07</span>实施路线</h2>
+<p class="lead">按「每一步都能真实用一点」切分，不做"全部写完才上线"。</p>
+
+<div class="tl">
+  <div class="ph">
+    <div class="pt">M0 · 骨架打通<span>第 1 天</span></div>
+    <div class="pd">在 Navicat 里执行 <code>db/01_schema.sql</code> 建库建表（或跑 Prisma migrate）；初始化 Next.js + Tailwind + shadcn/ui；配置 <code>DATABASE_URL</code>；跑通「登录 → 空列表页」。</div>
+  </div>
+  <div class="ph">
+    <div class="pt">M1 · 学生档案 CRUD（P0 核心）<span>第 2–4 天</span></div>
+    <div class="pd">列表（分页/搜索/筛选）+ 新建/编辑弹窗 + 详情页 + 软删除与回收站 + 表单校验。这是整个系统的地基，慢一点值得。</div>
+  </div>
+  <div class="ph">
+    <div class="pt">M2 · 权限与账号<span>第 5–6 天</span></div>
+    <div class="pd">RBAC 四表 + 登录会话 + <code>requirePermission</code> + 数据范围校验 + 侧边栏按权限渲染。补上越权测试用例。</div>
+  </div>
+  <div class="ph">
+    <div class="pt">M3 · Excel 导入导出<span>第 7–8 天</span></div>
+    <div class="pd">模板生成、解析校验、错误报告、事务入库、按筛选导出。<b>做完这步系统就可以交给班主任真实试用了。</b></div>
+  </div>
+  <div class="ph">
+    <div class="pt">M4 · 通知公告 + 首页看板<span>第 9–10 天</span></div>
+    <div class="pd">公告发布与已读回执；首页接真实数据（人数、出勤率、最近成绩、待办）。让系统"每天有人愿意打开"。</div>
+  </div>
+  <div class="ph">
+    <div class="pt">M5 · 考勤 + 请假审批<span>第 11–14 天</span></div>
+    <div class="pd">批量点名（默认全勤，只标异常）、考勤统计、请假申请审批闭环、异常自动写入考勤。</div>
+  </div>
+  <div class="ph">
+    <div class="pt">M6 · 成绩管理<span>第 15–20 天</span></div>
+    <div class="pd">考试建档、表格式录入、Excel 导入、排名与统计、个人趋势图、成绩单导出。这块业务规则最多，留足时间。</div>
+  </div>
+  <div class="ph">
+    <div class="pt">M7 · 班务 + 班费 + 奖惩<span>第 21–26 天</span></div>
+    <div class="pd">班委任命、座位表拖拽、值日轮转、班费记账与公示、奖惩与量化积分。</div>
+  </div>
+  <div class="ph">
+    <div class="pt">M8 · 上线加固<span>第 27–30 天</span></div>
+    <div class="pd">备份定时任务、审计日志页、HTTPS 与 Nginx、移动端适配打磨、性能（索引与 N+1 检查）、E2E 冒烟。</div>
+  </div>
+</div>
+
+<div class="note ok">
+  <b>关于周期的实话</b>：上表是「一个人、每天投入几小时」的估算。真实情况通常是 M1–M3（档案+权限+导入导出）占掉一半时间，因为表单校验、边界情况、报错提示的打磨量远超预期。所以<strong>先把 M0–M3 做扎实再往下走</strong>，不要平均分配。
+</div>
+
+<!-- ============ 8 ============ -->
+<h2 id="s8" class="sec"><span class="num">08</span>风险与避坑</h2>
+
+<table>
+  <thead><tr><th style="width:20%">风险</th><th style="width:12%">影响</th><th>应对</th></tr></thead>
+  <tbody>
+    <tr><td>功能铺太大、迟迟不上线</td><td>高</td><td>严格按 P0 交付，M3 结束就先给真实用户试用。没人用的完整系统，等于零。</td></tr>
+    <tr><td>横向越权（改 URL 看别人数据）</td><td>高</td><td>所有 by-id 接口在服务端做数据范围校验；写测试断言「A 班老师访问 B 班学生应 403」。</td></tr>
+    <tr><td>Excel 导入半成功</td><td>高</td><td>全量校验 → 确认 → 单事务写入；失败整批回滚并给出行号与原因。</td></tr>
+    <tr><td>软删除与唯一约束打架</td><td>中</td><td>见 §6.1：复合唯一索引或删除时改写标识字段。这个坑几乎每个项目都会踩一次。</td></tr>
+    <tr><td>成绩统计口径不一致</td><td>中</td><td>均分/及格率是否含缺考、满分不同的科目怎么合成总分——<b>先在文档里写死规则</b>，再写代码。</td></tr>
+    <tr><td>N+1 查询拖慢列表</td><td>中</td><td>列表用 <code>include</code> 一次带出关联，或直接写聚合 SQL；超过 200 行就用分页。</td></tr>
+    <tr><td>中文 Excel 编码乱码</td><td>低</td><td>统一用 xlsx（不用 CSV）；CSV 导出加 UTF-8 BOM。</td></tr>
+    <tr><td>没备份、硬盘坏了</td><td>高</td><td>每日自动快照 + 异地一份。上线前必须验证「能真的从备份恢复」。</td></tr>
+    <tr><td>表名大小写不一致导致迁 Linux 崩</td><td>高</td><td>本机 <code>lower_case_table_names=1</code>，Linux 为 0。所有表名字段名一律小写下划线，Prisma 用 <code>@@map</code> 强制映射（§4.4）。</td></tr>
+    <tr><td>中文/emoji 乱码</td><td>中</td><td>库、表、连接三处统一 <code>utf8mb4_0900_ai_ci</code>；<code>DATABASE_URL</code> 显式带 <code>?charset=utf8mb4</code>。</td></tr>
+    <tr><td>时区差 8 小时</td><td>中</td><td>MySQL 默认 SYSTEM 时区易漂。连接串加 <code>&amp;timezone=Asia/Shanghai</code>，存 UTC、展示转本地，二选一但必须统一。</td></tr>
+    <tr><td>毕业/学期切换数据混乱</td><td>中</td><td>做「学期归档」：历史只读 + 归属表保留 end_date，绝不物理删除老数据。</td></tr>
+  </tbody>
+</table>
+
+<footer>
+  班级管理信息系统 · 技术方案与功能清单 v1.2（实跑验证版）· 2026-10-27<br>
+  数据库 <code>class_manager</code> 已在本机 MySQL 8.0.43 建立并通过六项验证。脚本：<code>db/01_schema.sql</code>（建表）、<code>02_seed.sql</code>（初始化）、<code>03_verify.sql</code>（自检）、<code>04_app_user.sql</code>（应用账号）。
+</footer>
+
+</main>
+</div>
+</body>
+</html>

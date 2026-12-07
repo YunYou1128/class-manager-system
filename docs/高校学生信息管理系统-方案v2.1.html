@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高校学生信息管理系统 · 方案 v2.1</title>
+<style>
+  :root{
+    --bg:#0e1014; --bg2:#12151b; --panel:#161a22; --panel2:#1b202a;
+    --line:#252b37; --line2:#2f3745;
+    --tx:#e7eaf0; --tx2:#a8b1c1; --tx3:#6e7889;
+    --acc:#5b8cff; --teal:#2dd4bf; --amber:#f0a92c;
+    --red:#ef5350; --green:#3fbf7f; --purple:#a78bfa;
+    --mono:"Cascadia Code","JetBrains Mono",Consolas,"Courier New",monospace;
+    --sans:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--tx);font-family:var(--sans);font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+  a{color:var(--acc);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  .wrap{display:flex;max-width:1440px;margin:0 auto}
+  nav{width:240px;flex:0 0 240px;position:sticky;top:0;height:100vh;padding:28px 18px;border-right:1px solid var(--line);overflow-y:auto;background:var(--bg2)}
+  nav .brand{font-size:13px;letter-spacing:.14em;color:var(--tx3);text-transform:uppercase;margin-bottom:4px}
+  nav .brand-sub{font-size:15px;font-weight:600;color:var(--tx);margin-bottom:22px;line-height:1.4}
+  nav a.item{display:block;padding:7px 10px;border-radius:6px;color:var(--tx2);font-size:13.5px;border-left:2px solid transparent;margin-bottom:1px}
+  nav a.item:hover{background:var(--panel);color:var(--tx);text-decoration:none}
+  nav a.item.sub{padding-left:22px;font-size:13px;color:var(--tx3)}
+  main{flex:1;min-width:0;padding:44px 52px 100px}
+
+  header.hero{border-bottom:1px solid var(--line);padding-bottom:30px;margin-bottom:38px}
+  .kicker{font-size:12px;letter-spacing:.18em;color:var(--acc);font-weight:600;margin-bottom:12px}
+  h1{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.25;margin-bottom:12px}
+  .hero p{color:var(--tx2);max-width:800px;font-size:15px}
+  .meta{display:flex;gap:26px;flex-wrap:wrap;margin-top:20px;font-size:12.5px;color:var(--tx3)}
+  .meta b{color:var(--tx2);font-weight:500}
+
+  h2{font-size:23px;font-weight:650;margin:52px 0 8px;letter-spacing:-.01em;padding-top:12px;display:flex;align-items:center;gap:12px}
+  h2 .num{font-family:var(--mono);font-size:13px;color:var(--acc);background:rgba(91,140,255,.1);border:1px solid rgba(91,140,255,.25);border-radius:5px;padding:2px 7px;font-weight:500}
+  h3{font-size:16.5px;font-weight:650;margin:30px 0 10px;color:var(--tx)}
+  h4{font-size:14px;font-weight:650;margin:20px 0 8px;color:var(--teal);letter-spacing:.02em}
+  .lead{color:var(--tx2);margin-bottom:18px;max-width:900px}
+  p{margin-bottom:12px}
+  .sec{border-top:1px solid var(--line);margin-top:14px}
+
+  code{font-family:var(--mono);font-size:.88em;background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:#cfe0ff}
+  pre{background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:16px 18px;overflow-x:auto;margin:14px 0 18px;font-size:12.8px;line-height:1.7}
+  pre code{background:none;border:none;padding:0;color:#c7d2e4;font-size:inherit}
+  pre .c{color:#5d6b80}
+  pre .k{color:#8ab4ff}
+  pre .s{color:#8bd6a0}
+  pre .t{color:#f0a92c}
+
+  table{width:100%;border-collapse:collapse;margin:14px 0 22px;font-size:13.4px}
+  th{text-align:left;padding:9px 12px;background:var(--panel2);color:var(--tx2);font-weight:600;font-size:12.5px;letter-spacing:.03em;border-bottom:1px solid var(--line2);white-space:nowrap}
+  td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--tx2)}
+  td:first-child{color:var(--tx)}
+  tbody tr:hover{background:rgba(255,255,255,.017)}
+
+  .badge{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:4px;font-family:var(--mono);letter-spacing:.02em;white-space:nowrap}
+  .p0{background:rgba(239,83,80,.13);color:#ff8a85;border:1px solid rgba(239,83,80,.3)}
+  .p1{background:rgba(240,169,44,.13);color:#f3bd63;border:1px solid rgba(240,169,44,.3)}
+  .p2{background:rgba(110,120,137,.15);color:#98a3b5;border:1px solid rgba(110,120,137,.3)}
+  .rec{background:rgba(63,191,127,.13);color:#5fd39a;border:1px solid rgba(63,191,127,.32)}
+  .del{background:rgba(239,83,80,.1);color:#e8827f;border:1px solid rgba(239,83,80,.25);text-decoration:line-through}
+  .new{background:rgba(167,139,250,.14);color:#c4b1fd;border:1px solid rgba(167,139,250,.3)}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:18px 0 24px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+  .card.hl{border-color:rgba(91,140,255,.45);background:linear-gradient(180deg,rgba(91,140,255,.07),rgba(91,140,255,.015))}
+  .card.purple{border-color:rgba(167,139,250,.4);background:linear-gradient(180deg,rgba(167,139,250,.06),rgba(167,139,250,.01))}
+  .card .ct{font-size:14px;font-weight:650;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .card .cd{font-size:13px;color:var(--tx2);line-height:1.65}
+  .card .big{font-family:var(--mono);font-size:26px;font-weight:600;color:var(--acc);line-height:1.2;margin:4px 0 6px}
+  .card.purple .big{color:var(--purple)}
+
+  .note{border-left:3px solid var(--acc);background:rgba(91,140,255,.055);padding:12px 16px;border-radius:0 7px 7px 0;margin:16px 0 20px;font-size:13.6px;color:var(--tx2)}
+  .note.warn{border-color:var(--amber);background:rgba(240,169,44,.055)}
+  .note.warn b{color:#f3bd63}
+  .note.ok{border-color:var(--green);background:rgba(63,191,127,.05)}
+  .note.ok b{color:#5fd39a}
+  .note.bad{border-color:var(--red);background:rgba(239,83,80,.05)}
+  .note.bad b{color:#ff8a85}
+  .note.purple{border-color:var(--purple);background:rgba(167,139,250,.05)}
+  .note.purple b{color:#c4b1fd}
+  .note b{color:#a9c4ff}
+
+  ul.clean{list-style:none;margin:10px 0 18px}
+  ul.clean li{position:relative;padding-left:18px;margin-bottom:7px;color:var(--tx2);font-size:13.8px}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:11px;width:5px;height:5px;border-radius:50%;background:var(--acc);opacity:.6}
+
+  .layers{display:flex;flex-direction:column;gap:8px;margin:20px 0 26px}
+  .layer{display:grid;grid-template-columns:118px 1fr;gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:13px 16px}
+  .layer .lt{font-family:var(--mono);font-size:11.5px;color:var(--tx3);letter-spacing:.06em;text-transform:uppercase;border-right:1px solid var(--line);padding-right:12px}
+  .layer .lc{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-size:12.5px;background:var(--panel2);border:1px solid var(--line2);border-radius:5px;padding:3px 9px;color:var(--tx2)}
+  .chip.a{border-color:rgba(91,140,255,.4);color:#a9c4ff;background:rgba(91,140,255,.08)}
+  .chip.t{border-color:rgba(45,212,191,.35);color:#7ee6d8;background:rgba(45,212,191,.07)}
+  .chip.p{border-color:rgba(167,139,250,.35);color:#c4b1fd;background:rgba(167,139,250,.07)}
+
+  .tl{position:relative;margin:22px 0 10px;padding-left:26px}
+  .tl::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:1px;background:var(--line2)}
+  .tl .ph{position:relative;margin-bottom:24px}
+  .tl .ph::before{content:"";position:absolute;left:-24px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:2px solid var(--acc)}
+  .tl .pt{font-size:14.5px;font-weight:650;margin-bottom:4px}
+  .tl .pt span{font-family:var(--mono);font-size:11.5px;color:var(--tx3);font-weight:400;margin-left:8px}
+  .tl .pd{font-size:13.4px;color:var(--tx2)}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media(max-width:1080px){.two{grid-template-columns:1fr}nav{display:none}main{padding:28px 20px 70px}}
+  footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);color:var(--tx3);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav>
+  <div class="brand">Blueprint</div>
+  <div class="brand-sub">高校学生信息管理系统<br>方案 v2.1 · B/S 定稿</div>
+  <a class="item" href="#s0">0 · 结论先行</a>
+  <a class="item sub" href="#s0-1">本次变更</a>
+  <a class="item sub" href="#s0-2">术语说明</a>
+  <a class="item" href="#s1">1 · 架构形态 B/S</a>
+  <a class="item" href="#s2">2 · 组织层级</a>
+  <a class="item sub" href="#s2-1">五级结构</a>
+  <a class="item sub" href="#s2-2">五类身份</a>
+  <a class="item" href="#s3">3 · 数据范围模型</a>
+  <a class="item sub" href="#s3-1">范围类型</a>
+  <a class="item sub" href="#s3-2">合并与判定</a>
+  <a class="item sub" href="#s3-3">SQL 落地</a>
+  <a class="item sub" href="#s3-4">边界情形</a>
+  <a class="item" href="#s4">4 · 功能清单</a>
+  <a class="item sub" href="#s4-1">4.1 组织架构</a>
+  <a class="item sub" href="#s4-2">4.2 职务与任职</a>
+  <a class="item sub" href="#s4-3">4.3 学生档案</a>
+  <a class="item sub" href="#s4-4">4.4 系统管理</a>
+  <a class="item" href="#s5">5 · 权限矩阵</a>
+  <a class="item" href="#s6">6 · 数据模型</a>
+  <a class="item sub" href="#s6-1">表清单 17 张</a>
+  <a class="item sub" href="#s6-2">核心 DDL</a>
+  <a class="item sub" href="#s6-3">库清理清单</a>
+  <a class="item" href="#s7">7 · 接口规范</a>
+  <a class="item" href="#s8">8 · 技术栈</a>
+  <a class="item" href="#s9">9 · 实施路线</a>
+  <a class="item" href="#s10">10 · 风险与避坑</a>
+</nav>
+
+<main>
+
+<header class="hero">
+  <div class="kicker">UNIVERSITY STUDENT INFORMATION SYSTEM</div>
+  <h1>高校学生信息管理系统<br>方案 v2.1</h1>
+  <p>B/S 架构定稿。核心变化：<strong>班委管理按职务分级</strong>——班级职务（班长、团支书等）管理全班，宿舍职务（舍长）只管本宿舍。为此引入<strong>宿舍实体</strong>、<strong>职务字典</strong>、<strong>任职表</strong>，并重写数据范围模型。</p>
+  <div class="meta">
+    <div><b>版本</b> v2.1</div>
+    <div><b>日期</b> 2026-10-27</div>
+    <div><b>架构</b> B/S（浏览器 / 应用服务器 / 数据库）</div>
+    <div><b>数据表</b> 17 张（v2.0 为 14 张）</div>
+    <div><b>身份粒度</b> 5 类（新增舍长）</div>
+  </div>
+</header>
+
+<!-- ============ 0 ============ -->
+<h2 id="s0"><span class="num">00</span>结论先行</h2>
+
+<div class="cards">
+  <div class="card hl">
+    <div class="ct">架构形态</div>
+    <div class="big">B/S 三层</div>
+    <div class="cd">浏览器 → 应用服务器 → MySQL。客户端零安装、跨平台、升级只更服务端。已按此定稿。</div>
+  </div>
+  <div class="card purple">
+    <div class="ct">权限模型升级</div>
+    <div class="big">角色 + 任职</div>
+    <div class="cd">光有 RBAC 不够了。班委的可见范围取决于<strong>他担任什么职务</strong>，而不是他的角色。所以范围计算 = 角色范围 ∪ 任职范围。</div>
+  </div>
+  <div class="card">
+    <div class="ct">数据表</div>
+    <div class="big">17 张</div>
+    <div class="cd">新增 <code>dorm</code>（宿舍）、<code>position</code>（职务字典）、<code>student_position</code>（任职）。舍长要管舍友，宿舍就必须是实体。</div>
+  </div>
+</div>
+
+<h3 id="s0-1">本次变更（v2.0 → v2.1）</h3>
+<table>
+  <thead><tr><th style="width:20%">项</th><th style="width:12%">变更</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>架构形态</td><td><span class="badge rec">确认</span></td><td>B/S 三层，浏览器访问，无客户端安装</td></tr>
+    <tr><td>宿舍</td><td><span class="badge new">新增实体</span></td><td><code>student.dorm</code> 从字符串升级为 <code>dorm</code> 表 + <code>dorm_id</code> 外键。理由见下方红框</td></tr>
+    <tr><td>职务</td><td><span class="badge new">新增 2 表</span></td><td><code>position</code> 职务字典（带 <code>scope_type</code>）+ <code>student_position</code> 任职记录（带任期）</td></tr>
+    <tr><td>学生表</td><td><span class="badge p1">改造</span></td><td>删掉 <code>position</code> 单字段（改为任职表），<code>dorm</code> 改为 <code>dorm_id</code></td></tr>
+    <tr><td>权限模型</td><td><span class="badge new">重写</span></td><td>从「角色固定数据范围」升级为「角色范围 ∪ 任职范围」，新增 <code>DORM</code> 范围类型</td></tr>
+    <tr><td>身份粒度</td><td><span class="badge p1">细化</span></td><td>4 类 → 5 类：教务管理员 / 辅导员 / 班级班委 / <b>舍长</b> / 学生</td></tr>
+  </tbody>
+</table>
+
+<div class="note bad">
+  <b>为什么宿舍必须从字符串升级成表？</b><br>
+  v2.0 里 <code>student.dorm</code> 是 <code>VARCHAR(50)</code>。想让舍长"只能管舍友"，就得判断"谁是舍友"——
+  如果靠字符串相等去比对，<code>"3号楼-412"</code>、<code>"3栋412"</code>、<code>"3-412"</code>、<code>"3号楼 412"</code>
+  会变成四个不同的宿舍。这不是理论风险：<strong>导入时不同辅导员录入习惯不同，一周内必然出现三种写法。</strong><br>
+  一旦宿舍是实体（有 id），"舍友"就是 <code>dorm_id</code> 相等，语义明确、可建索引、可做外键。
+</div>
+
+<h3 id="s0-2">术语说明：B/S ≠ 技术栈 A/B</h3>
+<div class="note warn">
+  <b>这两个"B"不是同一件事，先对齐一下：</b><br><br>
+  <b>B/S 架构</b> = Browser/Server，指<strong>浏览器访问</strong>的应用形态（相对 C/S 是桌面客户端）。这是系统形态层面的选择。你在这一点上说得对，本方案已按 B/S 定稿。<br><br>
+  我之前列的 <b>A / B</b> 是<strong>技术栈</strong>层面的两个候选：A = Next.js + Prisma + MySQL，B = Spring Boot 3 + Vue 3 + MySQL。<strong>两者都是 B/S 架构</strong>，区别只在"应用服务器那一层用什么语言写"。<br><br>
+  所以严格说，技术栈这栏<strong>还没定</strong>。但它<strong>完全不影响本文档的表结构、数据范围模型、权限矩阵和功能清单</strong>——这些是设计层面的事。§8 单独讲技术栈，你随时可以定。
+</div>
+
+<!-- ============ 1 ============ -->
+<h2 id="s1" class="sec"><span class="num">01</span>架构形态：B/S 三层</h2>
+
+<div class="layers">
+  <div class="layer">
+    <div class="lt">Browser</div>
+    <div class="lc">
+      <span class="chip a">PC 浏览器（Chrome / Edge）</span>
+      <span class="chip a">手机浏览器（响应式）</span>
+      <span class="chip">零安装、零升级</span>
+      <span class="chip">无本地数据</span>
+    </div>
+  </div>
+  <div class="layer">
+    <div class="lt">App Server</div>
+    <div class="lc">
+      <span class="chip a">HTTP 服务（端口 8080 / 3000）</span>
+      <span class="chip t">会话与鉴权</span>
+      <span class="chip t">数据范围计算</span>
+      <span class="chip t">业务逻辑与事务</span>
+      <span class="chip">Excel 解析</span>
+      <span class="chip">文件存储</span>
+    </div>
+  </div>
+  <div class="layer">
+    <div class="lt">Database</div>
+    <div class="lc">
+      <span class="chip a">MySQL 8.0.43（本机已运行）</span>
+      <span class="chip">class_manager 库</span>
+      <span class="chip">utf8mb4 / InnoDB</span>
+    </div>
+  </div>
+</div>
+
+<table>
+  <thead><tr><th style="width:22%">B/S 带来的特点</th><th>对本系统的实际影响</th></tr></thead>
+  <tbody>
+    <tr><td>客户端零安装</td><td>辅导员换电脑、用手机都能直接开。这是选 B/S 最实在的收益</td></tr>
+    <tr><td><b>所有逻辑在服务端</b></td><td><b>权限判定必须全在服务端</b>。浏览器里的按钮隐藏只是体验，不是安全边界——这条在本文档的权限模型里是硬要求</td></tr>
+    <tr><td>无状态请求</td><td>会话放 httpOnly Cookie；每次请求重新算数据范围（或缓存 5 分钟 + 任职变更时失效）</td></tr>
+    <tr><td>跨平台</td><td>一套页面同时服务 PC 与手机，不需要做两套</td></tr>
+    <tr><td>升级只改服务端</td><td>用户刷新即生效，不用通知所有人装新版</td></tr>
+    <tr><td>对网络有依赖</td><td>校园网不稳时页面会卡。对策：列表分页 + 骨架屏，不一次性加载全院数据</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 2 ============ -->
+<h2 id="s2" class="sec"><span class="num">02</span>组织层级：从四级到五级</h2>
+
+<h3 id="s2-1">五级结构</h3>
+<pre><code>  <span class="t">学院 college</span>              例: 计算机与人工智能学院 (CST)
+     │ 1:N
+  <span class="t">专业 major</span>                例: 软件工程 (SE) · 本科 · 学制4年
+     │ 1:N
+  <span class="t">班级 clazz</span>                例: 软件工程2401班 · 2024级 · 辅导员张某
+     │ 1:N                          │
+     │                              │ 1:N
+     ▼                              ▼
+  <span class="t">学生 student</span> ────N:1──── <span class="t">宿舍 dorm</span>   例: 紫荆3号楼-412 · 4人间 · 男
+     │
+     └──1:N──→ <span class="t">任职 student_position</span> ──N:1──→ <span class="t">职务 position</span>
+                    │                              ├─ 班级级: 班长 / 团支书 / 学习委员 …（管全班）
+                    │                              └─ 宿舍级: 舍长            （只管本宿舍）
+                    └─ 绑定范围: clazz_id 或 dorm_id</code></pre>
+
+<div class="note">
+  <b>宿舍为什么挂在班级之外、与学生平级？</b><br>
+  因为宿舍<strong>不严格隶属于班级</strong>。现实里存在混合宿舍：不同班、甚至不同专业的学生住一间。
+  如果做成 <code>clazz → dorm</code> 的树形从属，混合宿舍就没法表达，只能造假班级。<br>
+  所以 <code>dorm</code> 是独立实体，<code>student.dorm_id</code> 是学生的属性，<code>dorm.clazz_id</code> 只是"主要归属班级"（可空，用于筛选便利，不作为约束）。
+</div>
+
+<h3 id="s2-2">五类身份</h3>
+<table>
+  <thead><tr><th style="width:16%">身份</th><th style="width:14%">可见范围</th><th style="width:30%">范围从哪来</th><th>典型操作</th></tr></thead>
+  <tbody>
+    <tr><td>教务管理员</td><td>全院 / 全校</td><td>角色固有（<code>data_scope = ALL</code>）</td><td>建学院专业班级宿舍、批量导入、配权限、看身份证明文</td></tr>
+    <tr><td>辅导员</td><td>所带班级</td><td>角色固有 + <code>clazz.head_teacher_id</code> 反查（可带多个班）</td><td>维护本班档案、录异动、任命班委与舍长、重置密码</td></tr>
+    <tr><td><b>班级班委</b><br><span style="color:var(--tx3);font-size:12px">班长/团支书/副班长/学习委员…</span></td><td><b>本班全班</b></td><td>角色 <code>committee</code> + 在任的<strong>班级级职务</strong></td><td>看全班名单、改同学联系方式与紧急联系人、导出通讯录</td></tr>
+    <tr><td><b>舍长</b></td><td><b>仅本宿舍</b></td><td>角色 <code>committee</code> + 在任的<strong>宿舍级职务</strong></td><td>看本宿舍名单、改舍友联系方式与紧急联系人</td></tr>
+    <tr><td>学生</td><td>仅本人</td><td>角色固有（<code>SELF</code>）</td><td>看自己的档案、改自己的联系方式</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 3 ============ -->
+<h2 id="s3" class="sec"><span class="num">03</span>数据范围模型（本次核心）</h2>
+<p class="lead">这是整个方案里最容易做错、也最值得先讲清楚的一块。前提一句话：<b>能做什么由角色决定，能看到谁由「角色 + 当前任职」共同决定。</b></p>
+
+<h3 id="s3-1">3.1 五种范围类型</h3>
+<table>
+  <thead><tr><th style="width:14%">类型</th><th style="width:32%">含义</th><th>由谁拥有 / 怎么算出来</th></tr></thead>
+  <tbody>
+    <tr><td><code>ALL</code></td><td>不限，全库</td><td>教务管理员</td></tr>
+    <tr><td><code>COLLEGE</code></td><td>指定学院下全部学生</td><td>院系管理员（可选扩展，本期先不用）</td></tr>
+    <tr><td><code>CLASS</code></td><td>指定班级的全部学生</td><td>① 辅导员：<code>clazz.head_teacher_id = 我</code><br>② 班级班委：在任的班级级职务 → <code>clazz_id</code></td></tr>
+    <tr><td><code>DORM</code></td><td>指定宿舍的全体成员</td><td>舍长：在任的宿舍级职务 → <code>dorm_id</code></td></tr>
+    <tr><td><code>SELF</code></td><td>仅本人</td><td>学生；也是所有身份都没有任职时的兜底</td></tr>
+  </tbody>
+</table>
+
+<h3 id="s3-2">3.2 合并规则：取并集，不是交集</h3>
+<div class="note purple">
+  <b>一个用户可能同时拥有多个范围。</b>比如张三是班长（CLASS）又兼舍长（DORM），李四带两个班（CLASS × 2）。<br>
+  规则：<b>把全部来源的范围取并集</b>。理由——<br>
+  ① 班长兼舍长时，班长范围（全班）本来就包含宿舍范围，并集不会意外放大权限；<br>
+  ② 若取交集，一个人兼两职反而会被限制得更死，与直觉相反；<br>
+  ③ 取并集可以统一用 <code>OR</code> 拼 SQL（见 §3.3），实现简单、可索引。<br><br>
+  <b>但有一条硬限制</b>：并集只在<strong>同一权限点</strong>内合并。<code>student:read</code> 的范围并集，不能顺延到 <code>student:delete</code>——能不能删，得单独按角色判定。
+</div>
+
+<pre><code><span class="c">// 计算当前用户的可见范围（每次请求一次，或缓存 5 分钟）</span>
+<span class="k">function</span> resolveScope(user) {
+  <span class="k">if</span> (user.roles.includes(<span class="s">'admin'</span>)) <span class="k">return</span> [{ type: <span class="s">'ALL'</span> }];
+
+  <span class="k">const</span> scopes = [];
+
+  <span class="c">// ① 角色固有范围：辅导员带哪些班，从 clazz.head_teacher_id 反查</span>
+  <span class="k">if</span> (user.roles.includes(<span class="s">'counselor'</span>))
+    clazzDao.findByHeadTeacher(user.id).forEach(c =&gt;
+      scopes.push({ type: <span class="s">'CLASS'</span>, clazzId: c.id }));
+
+  <span class="c">// ② 任职范围：只算「在任」的（end_date 为空）</span>
+  <span class="k">for</span> (<span class="k">const</span> p <span class="k">of</span> positionDao.findActiveByStudent(user.studentId)) {
+    <span class="k">if</span> (p.scopeType === 1) scopes.push({ type: <span class="s">'CLASS'</span>, clazzId: p.clazzId });
+    <span class="k">if</span> (p.scopeType === 2) scopes.push({ type: <span class="s">'DORM'</span>,  dormId:  p.dormId  });
+  }
+
+  <span class="c">// ③ 兜底：什么范围都没有 → 只能看自己</span>
+  <span class="k">if</span> (scopes.length === 0 &amp;&amp; user.studentId)
+    scopes.push({ type: <span class="s">'SELF'</span>, studentId: user.studentId });
+
+  <span class="k">return</span> scopes;
+}
+
+<span class="c">// 访问某一条学生记录时校验（必须按 id 查库，不信前端传的班级参数）</span>
+<span class="k">function</span> canRead(user, student) {
+  <span class="k">const</span> s = resolveScope(user);
+  <span class="k">return</span> s.some(x =&gt;
+       x.type === <span class="s">'ALL'</span>
+    || (x.type === <span class="s">'CLASS'</span> &amp;&amp; student.clazzId === x.clazzId)
+    || (x.type === <span class="s">'DORM'</span>  &amp;&amp; student.dormId  === x.dormId)
+    || (x.type === <span class="s">'SELF'</span>  &amp;&amp; student.id      === x.studentId)
+  );
+}</code></pre>
+
+<h3 id="s3-3">3.3 SQL 落地：范围必须下推到 WHERE</h3>
+<div class="note warn">
+  <b>最常见的错误写法</b>：先把全班/全库查出来，再在内存里过滤掉没权限的。<br>
+  后果是<strong>分页和总数全错</strong>——显示"共 200 人"，翻到第 3 页却只剩 5 条；导出时数量也对不上。
+  数据范围必须在 SQL 的 <code>WHERE</code> 里，和筛选条件一起参与 <code>COUNT</code> 与 <code>LIMIT</code>。
+</div>
+
+<pre><code><span class="c">-- 由 resolveScope() 的结果拼出片段，参数化传入</span>
+<span class="k">SELECT</span> s.id, s.student_no, s.name, s.phone, s.dorm_id
+<span class="k">FROM</span> student s
+<span class="k">WHERE</span> s.deleted_at = <span class="s">'1970-01-01 00:00:00.000'</span>
+  <span class="k">AND</span> s.status = 1
+  <span class="c">-- ↓ 数据范围（三段 OR，与上面的筛选条件是 AND 关系）</span>
+  <span class="k">AND</span> (
+        :hasAll = 1
+     <span class="k">OR</span> s.id       <span class="k">IN</span> (:selfIds)     <span class="c">-- SELF</span>
+     <span class="k">OR</span> s.clazz_id <span class="k">IN</span> (:classIds)    <span class="c">-- CLASS（辅导员 + 班级班委）</span>
+     <span class="k">OR</span> s.dorm_id  <span class="k">IN</span> (:dormIds)     <span class="c">-- DORM（舍长）</span>
+  )
+<span class="k">ORDER BY</span> s.id <span class="k">DESC</span>
+<span class="k">LIMIT</span> :offset, :pageSize;
+
+<span class="c">-- 索引配合：idx_clazz_dorm (clazz_id, dorm_id, status, deleted_at)</span>
+<span class="c">-- 注意 dorm_id 可为 NULL，NULL 不命中 IN，所以"未分配宿舍的学生"舍长看不到 —— 符合预期</span></code></pre>
+
+<div class="note">
+  <b>三个实现细节</b><br>
+  ① 空集合要短路：<code>classIds</code> 为空时不能拼 <code>IN ()</code>（语法错），应生成 <code>1=0</code>。<br>
+  ② 范围结果建议缓存在会话里，并在<strong>任命变更、转班、调宿</strong>这三个动作后主动失效。否则舍长换人后旧舍长还能看到数据。<br>
+  ③ 列表返回的字段要按身份二次裁剪：舍长/班委看到的手机号脱敏，身份证直接不返回。
+</div>
+
+<h3 id="s3-4">3.4 边界情形（这些不提前定，上线后必出问题）</h3>
+
+<table>
+  <thead><tr><th style="width:26%">情形</th><th style="width:12%">风险</th><th>处理规则</th></tr></thead>
+  <tbody>
+    <tr><td>学生毕业/退学后仍挂着班长任职</td><td>高</td><td>状态变为 <code>毕业/退学/转学</code> 时，<strong>自动结束其全部在任职务</strong>（写 <code>end_date = 当天</code>），并记审计日志</td></tr>
+    <tr><td>学生转班</td><td>高</td><td>转班异动生效时，自动结束其<strong>班级级</strong>任职（宿舍级不受影响，宿舍没变）</td></tr>
+    <tr><td>学生调宿</td><td>高</td><td>调宿生效时，结束其舍长任职；新宿舍需重新任命。否则旧舍长还能看原宿舍</td></tr>
+    <tr><td>班委给自己任命职务（自我提权）</td><td><b>极高</b></td><td><b>任命/撤销任职只允许 admin 与 counselor 操作</b>，<code>committee</code> 角色无 <code>position:assign</code> 权限点。这是本方案最需要写测试的一条</td></tr>
+    <tr><td>一个宿舍出现两个在任舍长</td><td>中</td><td>任命时校验：同一 <code>dorm_id</code> 只允许一个在任宿舍级职务，冲突则提示"需先免去现任舍长"</td></tr>
+    <tr><td>混合宿舍：舍友是别班学生</td><td>中</td><td><b>允许舍长看到别班舍友</b>（他们确实住一起，通知得到人）。但只能看联系方式，看不到学籍/身份证；且此行为写入审计</td></tr>
+    <tr><td>学生没有宿舍（走读/校外住宿）</td><td>低</td><td><code>dorm_id</code> 允许 NULL。这类学生只有辅导员能管，舍长永远看不到——正确</td></tr>
+    <tr><td>辅导员带多个班</td><td>低</td><td>按 <code>head_teacher_id</code> 反查得到多个 <code>clazz_id</code>，并集处理，天然支持</td></tr>
+    <tr><td>任职有任期但跨学期</td><td>低</td><td><code>student_position</code> 带 <code>start_date / end_date</code>，查询只认 <code>end_date IS NULL</code> 的为"在任"</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 4 ============ -->
+<h2 id="s4" class="sec"><span class="num">04</span>功能清单</h2>
+<p class="lead">4 个模块，约 42 个功能点。<b>P0</b> 不做系统没意义 · <b>P1</b> 第二迭代 · <b>P2</b> 加分项。相比 v2.0 新增「职务与任职」「宿舍管理」。</p>
+
+<h3 id="s4-1">4.1 组织架构</h3>
+<table>
+  <thead><tr><th style="width:20%">功能</th><th>说明</th><th style="width:9%">优先级</th></tr></thead>
+  <tbody>
+    <tr><td>学院管理</td><td>增删改查、编码唯一、启停用；删除前校验是否挂有专业（有则拒绝，不级联删）</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>专业管理</td><td>挂学院、编码唯一、学制（年）、培养层次（本科/专科/专升本/研究生）</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>班级管理</td><td>挂专业、班名、年级、辅导员（只能选教师账号）、预计毕业年月</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td><b>宿舍管理</b></td><td>楼栋 + 房号 + 容量 + 性别属性 + 状态；主归属班级（可空，支持混合宿舍）</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td><b>宿舍成员视图</b></td><td>按宿舍看当前入住学生、床位占用、空位数；显示在任舍长</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td><b>入住 / 调宿</b></td><td>给学生分配宿舍、批量分配（按名单）、调宿（生成调宿异动记录）</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>组织树视图</td><td>左侧「学院 → 专业 → 班级」树，点击联动右侧学生列表，显示各级人数</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>账号管理</td><td>新建、重置密码、启禁用、绑定学生/教师身份、强制首次改密</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>角色与权限</td><td>RBAC 四角色，角色-权限点映射可配</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>登录认证</td><td>argon2id 哈希、httpOnly Cookie 会话、失败次数限制</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>批量建号</td><td>按导入的学生名单一键生成学生账号（随机初始密码 + 强制改密）</td><td><span class="badge p1">P1</span></td></tr>
+  </tbody>
+</table>
+
+<h3 id="s4-2">4.2 职务与任职（本次新增模块）</h3>
+<table>
+  <thead><tr><th style="width:20%">功能</th><th>说明</th><th style="width:9%">优先级</th></tr></thead>
+  <tbody>
+    <tr><td>职务字典</td><td>维护职务：名称、编码、<b>作用范围类型</b>（班级级 / 宿舍级）、排序、启停用</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>预置职务</td><td>班级级（9 个）：班长、团支书、副班长、<b>副团支书</b>、学习委员、生活委员、<b>文宣委员</b>、心理委员、组织委员<br>宿舍级（1 个）：舍长<br><span style="color:var(--tx3);font-size:12px">已于 v3.0 定稿：新增副团支书，文体委员改为文宣委员</span></td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>任命职务</td><td>选学生 + 选职务 + 自动带出范围（班级级→其班级；宿舍级→其宿舍）+ 生效日期</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>免去职务</td><td>写 <code>end_date</code>，不物理删除；保留任职历史可追溯</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>在任名单</td><td>按班级看本班在任班委；按宿舍看当前舍长；按学生看其担任的全部职务</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>任职历史</td><td>某职务历任是谁、任期多久；学生详情页展示其任职时间轴</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>权限预览</td><td>任命前显示"此人将能看到 X 班 / Y 宿舍的 N 名学生"，避免误授权</td><td><span class="badge p2">P2</span></td></tr>
+    <tr><td>自动结束任职</td><td>学生毕业/退学/转班/调宿时，按 §3.4 规则自动写 <code>end_date</code></td><td><span class="badge p0">P0</span></td></tr>
+  </tbody>
+</table>
+
+<div class="note warn">
+  <b>任命功能只有两个身份能做：教务管理员、辅导员。</b>班委自己绝对不能碰——否则班长可以给自己加一个"教务管理员"级别的范围，
+  或者把自己任命成别的班班长。这条要写进权限点（<code>position:assign</code> / <code>position:revoke</code>），
+  并且<strong>服务端校验辅导员只能任命自己班的学生</strong>，不能跨班任命。
+</div>
+
+<h3 id="s4-3">4.3 学生档案</h3>
+<h4>A. 基础信息</h4>
+<table>
+  <thead><tr><th style="width:20%">功能</th><th>说明</th><th style="width:9%">优先级</th></tr></thead>
+  <tbody>
+    <tr><td>档案增删改查</td><td>完整字段见 §6.2；删为软删除，可在 30 天内还原</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>身份证号</td><td><b>可空</b>；填了则 18 位格式 + 校验位校验 + 全库唯一；展示脱敏 <code>3301**********1234</code></td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>紧急联系人</td><td>姓名、关系、电话三字段。班委/舍长可改，学生本人可改</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>宿舍归属</td><td>选择宿舍（下拉，按楼栋分组）；未分配为"走读/待分配"</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>列表与检索</td><td>按学号/姓名/手机模糊搜；按学院·专业·班级·宿舍·年级·学籍状态·性别组合筛选；排序；分页</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>详情页</td><td>分区展示（基础 / 学籍 / 联系 / 宿舍 / 任职 / 异动历史 / 附件），字段按身份脱敏</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>Excel 导入</td><td>模板下载 → 上传校验 → 逐行错误定位（行号 + 列名 + 原因）→ 确认后单事务入库</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>Excel 导出</td><td>按当前筛选导出；字段可选；身份证导出需管理员权限并记审计</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>唯一性校验</td><td>学号全库唯一；身份证非空时全库唯一；导入前列出冲突清单（第 N 行与库内某人冲突）</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>照片与附件</td><td>证件照（裁剪压缩）、录取通知书、体检表等</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>变更留痕</td><td>字段级 diff：who / when / 哪个字段 从什么 改成什么</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>批量操作</td><td>批量改学籍状态、批量转班、批量调宿、批量导出通讯录</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>自定义扩展字段</td><td>字典驱动，不改表结构即可增加（如"是否党员""是否建档立卡"）</td><td><span class="badge p2">P2</span></td></tr>
+  </tbody>
+</table>
+
+<h4>B. 学籍管理</h4>
+<table>
+  <thead><tr><th style="width:20%">功能</th><th>说明</th><th style="width:9%">优先级</th></tr></thead>
+  <tbody>
+    <tr><td>学籍状态</td><td>在读 / 休学 / 保留学籍 / 复学 / 转学 / 退学 / 毕业 / 结业。<b>禁止直接改</b>，必须走异动记录联动</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>学籍异动</td><td>类型 + 生效日期 + 原因 + 经办人 + 附件；含转专业、转班、调宿、休学、复学、退学</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>异动时间轴</td><td>学生详情页按时间倒序展示全部异动</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>毕业归档</td><td>按届将班级与学生置为毕业，历史转只读</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>预计毕业提醒</td><td>≤6 个月的学生在列表标记</td><td><span class="badge p2">P2</span></td></tr>
+  </tbody>
+</table>
+
+<h3 id="s4-4">4.4 系统管理</h3>
+<table>
+  <thead><tr><th style="width:20%">功能</th><th>说明</th><th style="width:9%">优先级</th></tr></thead>
+  <tbody>
+    <tr><td>数据字典</td><td>性别、学籍状态、培养层次、政治面貌、民族、异动类型、职务类型统一配置</td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>备份与恢复</td><td><code>mysqldump</code> 每日全量 + 保留 30 天 + 后台立即备份；<b>上线前必须验证能真的恢复</b></td><td><span class="badge p0">P0</span></td></tr>
+    <tr><td>回收站</td><td>软删除的学生/班级/宿舍可查看、还原、彻底删除（二次确认）</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>操作日志</td><td>登录日志 + 关键写操作 + <b>敏感数据访问日志</b>（谁看了谁的身份证）；可按人/时间/动作检索</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>文件管理</td><td>附件统一落盘、引用计数、清理孤儿文件；类型白名单与大小限制</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>敏感字段授权</td><td>身份证明文查看/导出需单独授权，每次调用写审计</td><td><span class="badge p1">P1</span></td></tr>
+    <tr><td>系统参数</td><td>默认密码策略、会话超时、导入批次上限、回收站保留天数</td><td><span class="badge p2">P2</span></td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 5 ============ -->
+<h2 id="s5" class="sec"><span class="num">05</span>权限矩阵</h2>
+<p class="lead">✓ 完整权限　△ 受限/只读　— 无权限　★ 新增行。注意中间三列的差别：<b>班级班委看全班，舍长只看本宿舍</b>。</p>
+
+<table>
+  <thead><tr>
+    <th style="width:24%">功能</th><th>教务管理员</th><th>辅导员</th><th>班级班委</th><th>舍长</th><th>学生</th>
+  </tr></thead>
+  <tbody>
+    <tr><td>学院 / 专业管理</td><td>✓</td><td>△ 只读</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td>班级管理</td><td>✓ 全院</td><td>△ 本班只读</td><td>△ 本班只读</td><td>—</td><td>—</td></tr>
+    <tr><td>★ 宿舍管理（CRUD）</td><td>✓ 全院</td><td>✓ 本班相关</td><td>△ 只读</td><td>△ 仅本宿舍</td><td>△ 仅本宿舍</td></tr>
+    <tr><td>★ 入住 / 调宿</td><td>✓</td><td>✓ 本班</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td>★ <b>任命 / 免去职务</b></td><td>✓ 全院</td><td>✓ 仅本班学生</td><td><b>—</b></td><td><b>—</b></td><td>—</td></tr>
+    <tr><td>账号管理</td><td>✓</td><td>△ 本班重置密码</td><td>—</td><td>—</td><td>△ 改自己密码</td></tr>
+    <tr><td>角色与权限配置</td><td>✓</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td><b>档案查看范围</b></td><td>全院</td><td>所带班级</td><td><b>本班全班</b></td><td><b>仅本宿舍成员</b></td><td>仅本人</td></tr>
+    <tr><td>新增学生</td><td>✓</td><td>✓ 本班</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td>编辑 · 联系方式<br><span style="color:var(--tx3);font-size:12px">手机/邮箱/紧急联系人</span></td><td>✓</td><td>✓</td><td>✓ 本班</td><td>✓ 本宿舍</td><td>△ 仅本人</td></tr>
+    <tr><td>编辑 · 学籍 / 基础信息</td><td>✓</td><td>✓ 本班</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td>编辑 · 身份证号</td><td>✓</td><td>△ 授权后</td><td>—</td><td>—</td><td>△ 仅本人</td></tr>
+    <tr><td>编辑 · 宿舍归属</td><td>✓</td><td>✓ 本班</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td>删除学生</td><td>✓</td><td>✓ 本班（进回收站）</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td>身份证 · 明文查看</td><td>✓ 记审计</td><td>△ 授权后记审计</td><td>—</td><td>—</td><td>△ 仅本人</td></tr>
+    <tr><td>学籍异动录入</td><td>✓</td><td>✓ 本班</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td>Excel 导入</td><td>✓</td><td>✓ 本班</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td>Excel 导出</td><td>✓ 含身份证</td><td>✓ 本班，身份证脱敏</td><td>△ 本班通讯录</td><td>△ 本宿舍名单</td><td>△ 仅本人</td></tr>
+    <tr><td>回收站</td><td>✓ 全院</td><td>✓ 本班</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td>操作日志</td><td>✓ 全部</td><td>△ 本人操作</td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td>字典 / 备份 / 参数</td><td>✓</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <b>「班级班委」这一列是所有班级级职务的公共上限。</b>如果以后要细分（比如学习委员只能看不能改、心理委员不能看手机号），
+  不必改表结构——在 <code>position</code> 表加一个 <code>extra_deny JSON</code> 字段，存该职务额外禁止的权限点，
+  判定时「角色权限 ∩ 不命中 extra_deny」即可。本期先不做，因为在不清楚真实用法前细化，多半是白做。
+</div>
+
+<!-- ============ 6 ============ -->
+<h2 id="s6" class="sec"><span class="num">06</span>数据模型</h2>
+
+<h3 id="s6-1">6.1 表清单（17 张）</h3>
+<table>
+  <thead><tr><th style="width:24%">表名</th><th style="width:14%">中文</th><th>要点</th></tr></thead>
+  <tbody>
+    <tr><td>college</td><td>学院</td><td>code 唯一、name、leader、status、软删除</td></tr>
+    <tr><td>major</td><td>专业</td><td>college_id、code 唯一、edu_level、duration_years</td></tr>
+    <tr><td>clazz</td><td>班级</td><td>major_id、name、grade_year、head_teacher_id、expect_grad_date</td></tr>
+    <tr><td><b>dorm</b></td><td><b>宿舍</b></td><td><span class="badge new">新增</span> building、room_no、capacity、gender、clazz_id（可空）、status；<code>UNIQUE(building, room_no, deleted_at)</code></td></tr>
+    <tr><td>student</td><td>学生档案</td><td>核心表，字段见 §6.2；<code>major_id</code> 必填、<code>clazz_id</code>/<code>dorm_id</code> 可空</td></tr>
+    <tr><td>student_change</td><td>学籍异动</td><td>change_type（含转专业/转班/调宿/休学/复学/退学）、effective_date、reason、from/to 快照、operator_id</td></tr>
+    <tr><td><b>position</b></td><td><b>职务字典</b></td><td><span class="badge new">新增</span> code、name、<b>scope_type</b>（1班级 2宿舍）、sort、enabled</td></tr>
+    <tr><td><b>student_position</b></td><td><b>任职记录</b></td><td><span class="badge new">新增</span> student_id、position_id、<b>clazz_id / dorm_id（按 scope_type 二选一）</b>、start_date、end_date（NULL=在任）、appointed_by</td></tr>
+    <tr><td>sys_user</td><td>账号</td><td>username 唯一、password_hash、user_type、student_id、major_id、clazz_id</td></tr>
+    <tr><td>role</td><td>角色</td><td>4 条：admin / counselor / committee / student</td></tr>
+    <tr><td>permission</td><td>权限点</td><td>含 <code>position:assign</code>、<code>position:revoke</code>、<code>dorm:manage</code></td></tr>
+    <tr><td>user_role</td><td>用户-角色</td><td>联合主键</td></tr>
+    <tr><td>role_permission</td><td>角色-权限</td><td>联合主键</td></tr>
+    <tr><td>dict / dict_item</td><td>字典</td><td>7 组枚举统一管理</td></tr>
+    <tr><td>audit_log</td><td>操作日志</td><td>detail 存 JSON diff；不建外键</td></tr>
+    <tr><td>attachment</td><td>附件</td><td>ref_type + ref_id 多态挂载</td></tr>
+  </tbody>
+</table>
+
+<h3 id="s6-2">6.2 新增/变更表 DDL</h3>
+<p class="lead">只列本次变化最大的三张：<code>dorm</code>、<code>position</code>、<code>student_position</code>，以及 <code>student</code> 的改法。完整脚本待方案确认后出。</p>
+
+<pre><code><span class="c">-- ---------- 宿舍 ----------</span>
+<span class="k">CREATE TABLE</span> dorm (
+  id          BIGINT UNSIGNED <span class="k">NOT NULL AUTO_INCREMENT</span>,
+  building    VARCHAR(50)  <span class="k">NOT NULL</span> <span class="k">COMMENT</span> <span class="s">'楼栋, 如 紫荆3号楼'</span>,
+  room_no     VARCHAR(20)  <span class="k">NOT NULL</span> <span class="k">COMMENT</span> <span class="s">'房号, 如 412'</span>,
+  capacity    TINYINT      <span class="k">NOT NULL DEFAULT</span> 4 <span class="k">COMMENT</span> <span class="s">'床位数'</span>,
+  gender      TINYINT      <span class="k">NOT NULL DEFAULT</span> 0 <span class="k">COMMENT</span> <span class="s">'0混 1男 2女'</span>,
+  clazz_id    BIGINT UNSIGNED <span class="k">NULL</span> <span class="k">COMMENT</span> <span class="s">'主归属班级; 可空以支持混合宿舍'</span>,
+  status      TINYINT      <span class="k">NOT NULL DEFAULT</span> 1,
+  created_at  DATETIME(3)  <span class="k">NOT NULL DEFAULT CURRENT_TIMESTAMP</span>(3),
+  deleted_at  DATETIME(3)  <span class="k">NOT NULL DEFAULT</span> <span class="s">'1970-01-01 00:00:00.000'</span>,
+  <span class="k">PRIMARY KEY</span> (id),
+  <span class="k">UNIQUE KEY</span> uk_dorm (building, room_no, deleted_at),
+  <span class="k">KEY</span> idx_clazz (clazz_id),
+  <span class="k">CONSTRAINT</span> fk_dorm_clazz <span class="k">FOREIGN KEY</span> (clazz_id) <span class="k">REFERENCES</span> clazz (id)
+) ENGINE=InnoDB <span class="k">DEFAULT CHARSET</span>=utf8mb4 <span class="k">COMMENT</span>=<span class="s">'宿舍'</span>;
+
+<span class="c">-- ---------- 职务字典 ----------</span>
+<span class="k">CREATE TABLE</span> position (
+  id         BIGINT UNSIGNED <span class="k">NOT NULL AUTO_INCREMENT</span>,
+  code       VARCHAR(30)  <span class="k">NOT NULL</span> <span class="k">COMMENT</span> <span class="s">'monitor / secretary / dorm_head …'</span>,
+  name       VARCHAR(30)  <span class="k">NOT NULL</span>,
+  scope_type TINYINT      <span class="k">NOT NULL</span> <span class="k">COMMENT</span> <span class="s">'1=班级级(管全班) 2=宿舍级(管本宿舍)'</span>,
+  sort       SMALLINT     <span class="k">NOT NULL DEFAULT</span> 0,
+  enabled    TINYINT      <span class="k">NOT NULL DEFAULT</span> 1,
+  <span class="k">PRIMARY KEY</span> (id),
+  <span class="k">UNIQUE KEY</span> uk_position_code (code)
+) ENGINE=InnoDB <span class="k">DEFAULT CHARSET</span>=utf8mb4 <span class="k">COMMENT</span>=<span class="s">'职务字典'</span>;
+
+<span class="c">-- ---------- 任职记录 ----------</span>
+<span class="k">CREATE TABLE</span> student_position (
+  id           BIGINT UNSIGNED <span class="k">NOT NULL AUTO_INCREMENT</span>,
+  student_id   BIGINT UNSIGNED <span class="k">NOT NULL</span>,
+  position_id  BIGINT UNSIGNED <span class="k">NOT NULL</span>,
+  clazz_id     BIGINT UNSIGNED <span class="k">NULL</span> <span class="k">COMMENT</span> <span class="s">'班级级职务必填: 管辖的班级'</span>,
+  dorm_id      BIGINT UNSIGNED <span class="k">NULL</span> <span class="k">COMMENT</span> <span class="s">'宿舍级职务必填: 管辖的宿舍'</span>,
+  start_date   DATE         <span class="k">NOT NULL</span>,
+  end_date     DATE         <span class="k">NULL</span> <span class="k">COMMENT</span> <span class="s">'NULL = 在任; 免职/毕业/转班时写入'</span>,
+  appointed_by BIGINT UNSIGNED <span class="k">NULL</span> <span class="k">COMMENT</span> <span class="s">'任命人 sys_user.id'</span>,
+  remark       VARCHAR(255) <span class="k">NULL</span>,
+  created_at   DATETIME(3)  <span class="k">NOT NULL DEFAULT CURRENT_TIMESTAMP</span>(3),
+  <span class="k">PRIMARY KEY</span> (id),
+  <span class="k">KEY</span> idx_student_active (student_id, end_date),
+  <span class="k">KEY</span> idx_clazz_active  (clazz_id, end_date),
+  <span class="k">KEY</span> idx_dorm_active   (dorm_id, end_date),
+  <span class="c">-- 同一班级/宿舍下，同一职务只允许一个在任（用生成列把 NULL 变成 0 才能判重）</span>
+  <span class="k">CONSTRAINT</span> fk_sp_student  <span class="k">FOREIGN KEY</span> (student_id)  <span class="k">REFERENCES</span> student (id),
+  <span class="k">CONSTRAINT</span> fk_sp_position <span class="k">FOREIGN KEY</span> (position_id) <span class="k">REFERENCES</span> position (id)
+) ENGINE=InnoDB <span class="k">DEFAULT CHARSET</span>=utf8mb4 <span class="k">COMMENT</span>=<span class="s">'任职记录'</span>;
+
+<span class="c">-- ---------- student 表的两处改动 ----------</span>
+<span class="k">ALTER TABLE</span> student
+  <span class="k">DROP COLUMN</span> position,                        <span class="c">-- 单字段改为任职表</span>
+  <span class="k">ADD COLUMN</span> dorm_id BIGINT UNSIGNED <span class="k">NULL</span> <span class="k">COMMENT</span> <span class="s">'宿舍; NULL=走读/待分配'</span> <span class="k">AFTER</span> clazz_id,
+  <span class="k">ADD KEY</span> idx_clazz_dorm (clazz_id, dorm_id, status, deleted_at),
+  <span class="k">ADD CONSTRAINT</span> fk_stu_dorm <span class="k">FOREIGN KEY</span> (dorm_id) <span class="k">REFERENCES</span> dorm (id);</code></pre>
+
+<div class="note warn">
+  <b>「同一宿舍只能有一个在任舍长」怎么保证？</b><br>
+  不能直接对 <code>(position_id, dorm_id, end_date)</code> 建唯一索引——<code>end_date</code> 为 NULL 时唯一索引不判重（和软删除是同一个坑）。
+  两种可行解法：<br>
+  ① <b>应用层事务内校验</b>（本期采用）：任命前 <code>SELECT ... FOR UPDATE</code> 查是否已有在任记录，有则拒绝并提示"请先免去现任舍长"。<br>
+  ② <b>生成列 + 唯一索引</b>：加 <code>active_flag TINYINT AS (IF(end_date IS NULL,1,0)) STORED</code>，对 <code>(position_id, dorm_id, active_flag)</code> 建唯一索引——但这样连"历史上多个已离任舍长"也会冲突，需要再处理。**本期不用**。
+</div>
+
+<h3 id="s6-3">6.3 现有库清理清单</h3>
+<div class="note bad">
+  <b>你的 <code>class_manager</code> 库现在还是 29 张表（v1.2 建的）。</b>本次方案定稿后需做一次迁移：
+  <b>自动备份 → 删 17 张 → 改 4 张 → 加 3 张 → 灌职务字典 → 验证</b>。我不会让你手工 drop。
+</div>
+
+<table>
+  <thead><tr><th style="width:14%">处理</th><th>表</th><th style="width:26%">说明</th></tr></thead>
+  <tbody>
+    <tr><td><span class="badge rec">保留</span></td><td><code>clazz</code>、<code>student</code>、<code>sys_user</code>、<code>role</code>、<code>permission</code>、<code>user_role</code>、<code>role_permission</code>、<code>dict</code>、<code>dict_item</code>、<code>audit_log</code>、<code>attachment</code></td><td>11 张（<code>student</code>/<code>clazz</code> 需改结构）</td></tr>
+    <tr><td><span class="badge p1">改造</span></td><td><code>student_class</code> → <code>student_change</code></td><td>从"班级归属历史"改为"学籍异动记录"</td></tr>
+    <tr><td><span class="badge new">新增</span></td><td><code>college</code>、<code>major</code>、<code>dorm</code>、<code>position</code>、<code>student_position</code></td><td>5 张</td></tr>
+    <tr><td><span class="badge p0">删除</span></td><td><code>guardian</code></td><td>改为 student 三个紧急联系人字段</td></tr>
+    <tr><td><span class="badge p0">删除</span></td><td><code>attendance</code>、<code>leave_request</code></td><td>考勤请假整体砍掉</td></tr>
+    <tr><td><span class="badge p0">删除</span></td><td><code>exam</code>、<code>exam_subject</code>、<code>score</code></td><td>成绩模块砍掉</td></tr>
+    <tr><td><span class="badge p0">删除</span></td><td><code>reward_punish</code>、<code>growth_record</code></td><td>德育成长砍掉</td></tr>
+    <tr><td><span class="badge p0">删除</span></td><td><code>notice</code>、<code>notice_read</code></td><td>通知沟通砍掉</td></tr>
+    <tr><td><span class="badge p0">删除</span></td><td><code>activity</code>、<code>activity_sign</code></td><td>活动日程砍掉</td></tr>
+    <tr><td><span class="badge p0">删除</span></td><td><code>fee_record</code></td><td>班费砍掉</td></tr>
+    <tr><td><span class="badge p0">删除</span></td><td><code>seat</code>、<code>duty</code>、<code>class_position</code>、<code>student_position</code>（旧）</td><td>座位/值日/职务表——<b>职务改用新的 position + student_position</b></td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 7 ============ -->
+<h2 id="s7" class="sec"><span class="num">07</span>接口规范</h2>
+
+<table>
+  <thead><tr><th style="width:42%">方法与路径</th><th>语义</th></tr></thead>
+  <tbody>
+    <tr><td><code>GET /api/students?page=1&amp;keyword=张&amp;clazzId=3&amp;dormId=12&amp;status=1</code></td><td>分页列表（范围条件下推到 SQL）</td></tr>
+    <tr><td><code>GET /api/students/:id</code></td><td>详情（按数据范围校验 + 字段脱敏）</td></tr>
+    <tr><td><code>POST /api/students</code> · <code>PATCH /api/students/:id</code> · <code>DELETE /api/students/:id</code></td><td>建档 / 局部更新 / 软删除</td></tr>
+    <tr><td><code>POST /api/students/import</code></td><td>批量导入（先出校验报告，确认后提交）</td></tr>
+    <tr><td><code>GET /api/students/export</code></td><td>按筛选导出（身份证按权限决定包含/脱敏）</td></tr>
+    <tr><td><code>GET /api/org/tree</code></td><td>学院-专业-班级树（含各级人数）</td></tr>
+    <tr><td><code>GET /api/dorms?clazzId=3</code></td><td>宿舍列表（含入住人数、在任舍长）</td></tr>
+    <tr><td><code>POST /api/dorms/:id/assign</code></td><td>分配/调整宿舍成员（生成异动记录）</td></tr>
+    <tr><td><code>GET /api/positions</code></td><td>职务字典（带 scope_type）</td></tr>
+    <tr><td><code>POST /api/positions/assign</code></td><td>任命职务 <code>{studentId, positionId, startDate}</code>，服务端自动推导 clazz_id/dorm_id</td></tr>
+    <tr><td><code>POST /api/positions/:id/revoke</code></td><td>免去职务（写 end_date）</td></tr>
+    <tr><td><code>GET /api/students/:id/positions</code></td><td>某学生的任职历史</td></tr>
+    <tr><td><code>GET /api/me/scope</code></td><td>当前用户的可见范围（前端用于渲染菜单与提示）</td></tr>
+  </tbody>
+</table>
+
+<pre><code><span class="c">// 任命职务：服务端自己推范围，不接受前端传 clazzId/dormId</span>
+<span class="c">// POST /api/positions/assign</span>
+{ <span class="s">"studentId"</span>: 1024, <span class="s">"positionId"</span>: 1, <span class="s">"startDate"</span>: <span class="s">"2026-10-27"</span> }
+
+<span class="c">// 成功</span>
+{ <span class="s">"code"</span>: 0, <span class="s">"data"</span>: {
+    <span class="s">"id"</span>: 88, <span class="s">"scopeType"</span>: 1, <span class="s">"clazzId"</span>: 3,
+    <span class="s">"scopeText"</span>: <span class="s">"软件工程2401班 · 全班 32 人"</span> } }
+
+<span class="c">// 冲突：该宿舍已有在任舍长</span>
+{ <span class="s">"code"</span>: 40903, <span class="s">"message"</span>: <span class="s">"紫荆3号楼-412 已有在任舍长(李四), 请先免去"</span> }</code></pre>
+
+<table>
+  <thead><tr><th style="width:16%">错误码段</th><th style="width:24%">含义</th><th>示例</th></tr></thead>
+  <tbody>
+    <tr><td>400xx</td><td>参数 / 校验</td><td>40001 校验失败、40002 学号重复、40003 身份证校验位错误</td></tr>
+    <tr><td>401xx</td><td>未认证</td><td>40101 未登录、40102 会话过期、40103 密码错误超限</td></tr>
+    <tr><td>403xx</td><td>无权限</td><td>40301 越权访问、40302 角色无此操作、40303 需敏感字段授权、<b>40304 无任命权限</b></td></tr>
+    <tr><td>404xx</td><td>不存在</td><td>40401 学生不存在或已删除</td></tr>
+    <tr><td>409xx</td><td>状态冲突</td><td>40901 学院下仍有专业、40902 学籍状态不允许此异动、<b>40903 该宿舍已有在任舍长</b>、40904 学生无宿舍不可任命舍长</td></tr>
+  </tbody>
+</table>
+
+<!-- ============ 8 ============ -->
+<h2 id="s8" class="sec"><span class="num">08</span>技术栈（B/S 下的两个候选，待你定）</h2>
+
+<div class="note">
+  再次明确：<b>下面两个都是 B/S</b>，区别只在应用服务器那层用什么语言。架构形态已定，这里只是选工具。
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:16%">维度</th>
+      <th style="width:32%">方案 A · Node 全栈<br><span style="font-weight:400;color:var(--tx3)">Next.js 15 + Prisma + MySQL</span></th>
+      <th style="width:32%">方案 B · 前后端分离<br><span style="font-weight:400;color:var(--tx3)">Spring Boot 3 + Vue 3 + MySQL</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>本机可开工</td><td><span class="badge rec">立即可跑</span> Node 22 + MySQL 8.0.43 已就绪</td><td><span class="badge p1">补一步</span> MySQL 就绪、JDK 21 在位，缺 Maven（解压 zip 即可）</td></tr>
+    <tr><td>17 张表 CRUD 工作量</td><td>低。Server Action + Zod 一份 schema 前后端复用</td><td>中。Controller/Service/Mapper/DTO 五层样板</td></tr>
+    <tr><td>数据范围拼 SQL</td><td>Prisma 需用 <code>$queryRaw</code> 或 <code>OR</code> 条件组合，稍绕但可控</td><td>MyBatis 动态 SQL 拼 <code>&lt;if&gt;</code> 很自然，这块 B 更顺手</td></tr>
+    <tr><td>改表成本</td><td>极低。<code>prisma db pull</code> 反向生成</td><td>中。手工同步实体类与 Mapper</td></tr>
+    <tr><td>部署</td><td>单体 + PM2，1C1G 可跑</td><td>Jar + Nginx，建议 2C4G</td></tr>
+    <tr><td>适合场景</td><td><b>自用 / 快速上线 / 单人维护</b></td><td><b>毕业设计答辩 / 学校 Java 团队接手</b></td></tr>
+  </tbody>
+</table>
+
+<div class="note ok">
+  <b>我的建议</b>：本系统有大量「动态条件 + 数据范围拼 SQL」的需求（§3.3），这一块 <b>B（MyBatis 动态 SQL）确实比 A 顺手</b>。
+  但 A 省在别处——表单、类型、迁移。<br>
+  判断标准还是一句话：<b>交毕业设计选 B，自己真实用选 A</b>。两条路的表结构、数据范围模型、权限矩阵完全相同，切换成本只在实现层。
+</div>
+
+<!-- ============ 9 ============ -->
+<h2 id="s9" class="sec"><span class="num">09</span>实施路线</h2>
+<p class="lead">比 v2.0 多 2 天，多出来的在宿舍与任职两块。约 14 天（单人、每天投入数小时）。</p>
+
+<div class="tl">
+  <div class="ph">
+    <div class="pt">M0 · 库迁移与骨架<span>第 1 天</span></div>
+    <div class="pd">备份 → 删 17 张无用表 → 改 student（删 position、加 dorm_id）→ 建 college/major/dorm/position/student_position → 灌职务字典 → 项目脚手架跑通「登录 → 空列表」。</div>
+  </div>
+  <div class="ph">
+    <div class="pt">M1 · 组织架构四级<span>第 2–4 天</span></div>
+    <div class="pd">学院 / 专业 / 班级 / 宿舍的增删改查 + 组织树 + 删除前占用校验。宿舍这层要带「入住人数」「在任舍长」显示。</div>
+  </div>
+  <div class="ph">
+    <div class="pt">M2 · 学生档案 CRUD<span>第 5–8 天</span></div>
+    <div class="pd">列表（分页/搜索/多条件筛选）+ 表单（身份证校验位、宿舍下拉）+ 详情页分区 + 软删除回收站 + 字段脱敏。</div>
+  </div>
+  <div class="ph">
+    <div class="pt">M3 · 权限与数据范围（本次重点）<span>第 9–11 天</span></div>
+    <div class="pd">4 角色 RBAC + <code>resolveScope()</code> + 范围下推 SQL + 任职范围接入 + 脱敏规则 + 越权测试（A 班辅导员访问 B 班、舍长访问隔壁宿舍、班委任命自己，三条必须 403）。</div>
+  </div>
+  <div class="ph">
+    <div class="pt">M4 · 职务与任职<span>第 12 天</span></div>
+    <div class="pd">任命/免去、在任名单、任职历史、自动结束任职（毕业/转班/调宿触发）、宿舍唯一舍长校验。</div>
+  </div>
+  <div class="ph">
+    <div class="pt">M5 · Excel + 学籍异动 + 上线加固<span>第 13–14 天</span></div>
+    <div class="pd">导入导出（逐行校验定位）、异动录入与时间轴、变更 diff 日志、备份定时任务、移动端适配、索引与 N+1 检查。</div>
+  </div>
+</div>
+
+<!-- ============ 10 ============ -->
+<h2 id="s10" class="sec"><span class="num">10</span>风险与避坑</h2>
+
+<table>
+  <thead><tr><th style="width:24%">风险</th><th style="width:10%">影响</th><th>应对</th></tr></thead>
+  <tbody>
+    <tr><td><b>班委自我提权</b>（给自己加任职）</td><td><b>极高</b></td><td><code>position:assign</code> 只给 admin 与 counselor；服务端校验辅导员只能任命本班学生；必须写测试</td></tr>
+    <tr><td><b>任职残留导致权限泄漏</b></td><td>高</td><td>毕业/退学/转班/调宿时自动写 <code>end_date</code>；范围缓存同步失效</td></tr>
+    <tr><td>宿舍用字符串导致舍长管错人</td><td>高</td><td>宿舍必须是实体表，用 <code>dorm_id</code> 判等（见 §0 红框）</td></tr>
+    <tr><td>横向越权（改 URL 看别班学生）</td><td>高</td><td>所有 by-id 接口服务端按数据范围二次校验，不信前端传的班级/宿舍参数</td></tr>
+    <tr><td>范围在内存里过滤导致分页错</td><td>中</td><td>范围必须下推到 SQL <code>WHERE</code>，与 <code>COUNT</code>/<code>LIMIT</code> 同层</td></tr>
+    <tr><td>身份证泄露</td><td>高</td><td>列表脱敏、明文查看需授权并记审计、日志禁止打印完整号码</td></tr>
+    <tr><td>身份证脏数据</td><td>中</td><td>「可空」不等于「不校验」，填了必须过 18 位 + 校验位 + 去空格</td></tr>
+    <tr><td>Excel 导入半成功</td><td>高</td><td>全量校验 → 确认 → 单事务写入，失败整批回滚并给行号列名</td></tr>
+    <tr><td>软删除与唯一索引打架</td><td>中</td><td>哨兵值方案（已实测：重复学号返回 ERROR 1062）</td></tr>
+    <tr><td>直接改 status 绕过异动记录</td><td>中</td><td>接口层禁止直接改 <code>status</code>，只能走异动联动</td></tr>
+    <tr><td>删除学院/专业/宿舍导致数据悬空</td><td>中</td><td>删除前校验下级占用，有则拒绝（40901）；不做级联删除</td></tr>
+    <tr><td>没备份、硬盘坏了</td><td>高</td><td>每日 <code>mysqldump</code> + 异地一份；上线前验证能真的恢复</td></tr>
+  </tbody>
+</table>
+
+<footer>
+  高校学生信息管理系统 · 方案清单 v2.1 · 2026-10-27<br>
+  B/S 架构已定稿。本次仅交付方案，未改代码与数据库脚本。等待确认：① 技术栈 A / B；② 职务清单是否按 §4.2 预置。<br>
+  确认后出迁移脚本（备份 → 删表 → 改表 → 建表 → 灌字典 → 验证）与项目骨架。
+</footer>
+
+</main>
+</div>
+</body>
+</html>

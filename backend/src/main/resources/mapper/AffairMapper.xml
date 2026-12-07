@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.student.affair.mapper.AffairMapper">
+
+    <sql id="voColumns">
+        a.id, a.title, a.description, a.type,
+        a.publisher_id, u.real_name AS publisher_name,
+        a.clazz_id, c.name AS clazz_name,
+        a.status, a.created_at, a.updated_at
+    </sql>
+
+    <sql id="voJoins">
+        FROM affair a
+        JOIN sys_user u ON u.id = a.publisher_id
+        LEFT JOIN clazz c ON c.id = a.clazz_id
+    </sql>
+
+    <!-- 软删除哨兵：与库内其他表统一，不用 NULL -->
+    <sql id="notDeleted">
+        a.deleted_at = '1970-01-01 00:00:00.000'
+    </sql>
+
+    <select id="selectVoPage" resultType="com.campus.student.affair.dto.AffairVO">
+        SELECT <include refid="voColumns"/>
+        <include refid="voJoins"/>
+        WHERE <include refid="notDeleted"/>
+        <if test="q != null">
+            <if test="q.keyword != null and q.keyword != ''">
+                AND (a.title LIKE CONCAT('%', #{q.keyword}, '%')
+                OR a.description LIKE CONCAT('%', #{q.keyword}, '%'))
+            </if>
+            <if test="q.type != null and q.type != ''">
+                AND a.type = #{q.type}
+            </if>
+            <if test="q.status != null and q.status != ''">
+                AND a.status = #{q.status}
+            </if>
+            <if test="q.clazzId != null">
+                AND a.clazz_id = #{q.clazzId}
+            </if>
+        </if>
+        ORDER BY a.created_at DESC, a.id DESC
+    </select>
+
+    <select id="selectVoById" resultType="com.campus.student.affair.dto.AffairVO">
+        SELECT <include refid="voColumns"/>
+        <include refid="voJoins"/>
+        WHERE a.id = #{id}
+          AND <include refid="notDeleted"/>
+    </select>
+
+    <update id="softDelete">
+        UPDATE affair
+        SET deleted_at = NOW(3)
+        WHERE id = #{id}
+          AND deleted_at = '1970-01-01 00:00:00.000'
+    </update>
+
+</mapper>
